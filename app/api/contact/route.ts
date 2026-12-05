@@ -4,8 +4,11 @@ import nodemailer from "nodemailer";
 const SMTP_HOST = "smtp.hostcreators.sk";
 const SMTP_PORT = 465;
 const SMTP_USER = "hello@zjav.sk";
-const SMTP_PASS = process.env.SMTP_PASSWORD || "@Fmhpx8g8#";
-const ADMIN_EMAIL = "hello@zjav.sk";
+const SMTP_PASS = process.env.SMTP_PASSWORD;
+// Where new enquiries land. Set CONTACT_TO_EMAIL in the hosting environment to
+// deliver them to a private inbox; the shared mailbox always keeps a copy.
+const ADMIN_EMAIL = process.env.CONTACT_TO_EMAIL || SMTP_USER;
+const ADMIN_CC = ADMIN_EMAIL === SMTP_USER ? undefined : SMTP_USER;
 
 // Simple in-memory rate limiter: max 3 submissions per IP per 10 minutes
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -97,6 +100,8 @@ export async function POST(req: NextRequest) {
     await transporter.sendMail({
       from: `"ZJAV_ Web" <${SMTP_USER}>`,
       to: ADMIN_EMAIL,
+      cc: ADMIN_CC,
+      replyTo: email,
       subject: safePackageName
         ? `Dopyt k balíku ${safePackageName} od ${safeName} — zjav.sk`
         : `Nový dopyt od ${safeName} — zjav.sk`,
