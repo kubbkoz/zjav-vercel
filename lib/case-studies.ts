@@ -159,8 +159,8 @@ export const caseStudies: CaseStudy[] = [
     year: "2026",
     headline: "E-shop postavený od základov.",
     description:
-      "Kompletný vývoj e-commerce obchodu na mieru. Headless frontend v Nuxte nad Shopware backendom, migrácia produktov, zákazníkov a objednávok z WooCommerce a vlastné pluginy pre to, čo štandard nepokrýva. K tomu SEO: štruktúra kategórií, rýchlosť a presmerovania zo starého obchodu. Bicykle, e-biky a doplnky online, servis v predajni v Lokci.",
-    scope: ["E-shop na mieru", "Headless Nuxt", "Shopware", "Migrácia z WooCommerce", "Custom pluginy", "SEO"],
+      "Kompletný vývoj e-commerce obchodu na mieru. Headless frontend v Nuxte nad Shopware backendom, migrácia z WooCommerce a vlastné pluginy pre to, čo štandard nepokrýva. Platobné brány na mieru, napojenie na banku a na dopravcov. K tomu AI data hub a SEO.",
+    scope: ["E-shop na mieru", "Headless Nuxt", "Shopware", "Migrácia z WooCommerce", "Custom pluginy", "Platobné brány", "Banka a dopravcovia", "AI data hub", "SEO"],
     cover: "/case-studies/mtsport.jpg",
     accent: "#E0121B",
   },
