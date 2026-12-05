@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { ArrowRight } from "lucide-react";
 
 const AnimatedSphere = dynamic(
   () => import("./animated-sphere").then((m) => ({ default: m.AnimatedSphere })),
@@ -58,6 +59,15 @@ export function MaintenancePage() {
         <p className="text-lg lg:text-2xl text-muted-foreground leading-relaxed">
           Čoskoro sme späť.<span className="cursor-blink ml-2">_</span>
         </p>
+
+        {/* /case-studies stays public during maintenance (see maintenance-gate.tsx) */}
+        <a
+          href="/case-studies"
+          className="group mt-10 inline-flex items-center justify-center gap-3 h-14 px-8 rounded-lg bg-zjav hover:bg-zjav-dark text-background font-medium glow-zjav transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zjav"
+        >
+          Pozrite si Case Studies
+          <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+        </a>
       </div>
     </main>
   );
