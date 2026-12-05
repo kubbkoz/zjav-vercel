@@ -8,7 +8,8 @@ import { useModal } from "./modal-provider";
 export function ScrollToTop() {
   const { openModal } = useModal();
   // The floating CTA is mobile-only across the site; /case-studies has no
-  // navigation or contact section, so there it stays visible on desktop too.
+  // navigation, so there it stays visible on desktop too — parked beside the
+  // scroll-to-top button so it does not cover the case study panels.
   const pathname = usePathname() ?? "/";
   const ctaOnDesktop = pathname === "/case-studies" || pathname.startsWith("/case-studies/");
   const [mounted, setMounted] = useState(false);
@@ -31,7 +32,7 @@ export function ScrollToTop() {
       <button
         onClick={() => openModal()}
         aria-label="Náhľad zadarmo"
-        className={`fixed bottom-[max(1.5rem,var(--cookie-banner-h,0px))] left-1/2 -translate-x-1/2 z-50 ${ctaOnDesktop ? "" : "sm:hidden"} flex items-center gap-2 px-6 h-12 rounded-lg bg-zjav hover:bg-zjav-dark text-background font-medium text-sm glow-zjav transition-all duration-300 motion-reduce:transition-none ${
+        className={`fixed bottom-[max(1.5rem,var(--cookie-banner-h,0px))] left-1/2 -translate-x-1/2 z-50 ${ctaOnDesktop ? "sm:left-auto sm:right-[5.25rem] sm:translate-x-0" : "sm:hidden"} flex items-center gap-2 px-6 h-12 rounded-lg bg-zjav hover:bg-zjav-dark text-background font-medium text-sm glow-zjav transition-all duration-300 motion-reduce:transition-none ${
           visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
         }`}
       >
