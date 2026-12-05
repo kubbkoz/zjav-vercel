@@ -157,10 +157,10 @@ export const caseStudies: CaseStudy[] = [
     liveUrl: "https://mtsport.sk/",
     tag: "E-shop s bicyklami a e-bikami",
     year: "2026",
-    headline: "Bicykel online, servis v predajni.",
+    headline: "E-shop postavený od základov.",
     description:
-      "E-shop a kamenná predajňa v Lokci pod jednou značkou: bicykle, elektrobicykle, doplnky, komponenty a oblečenie. Úvod patrí aktuálnej kampani a vyhľadávaniu, pod ním sú kategórie, novinky a dôvody, prečo nakúpiť práve tu — odborný servis e-bikov, poradenstvo a doručenie zmontovaného bicykla až domov.",
-    scope: ["E-shop"],
+      "Kompletný vývoj e-commerce obchodu na mieru. Headless frontend v Nuxte nad Shopware backendom, migrácia produktov, zákazníkov a objednávok z WooCommerce a vlastné pluginy pre to, čo štandard nepokrýva. K tomu SEO: štruktúra kategórií, rýchlosť a presmerovania zo starého obchodu. Bicykle, e-biky a doplnky online, servis v predajni v Lokci.",
+    scope: ["E-shop na mieru", "Headless Nuxt", "Shopware", "Migrácia z WooCommerce", "Custom pluginy", "SEO"],
     cover: "/case-studies/mtsport.jpg",
     accent: "#E0121B",
   },
