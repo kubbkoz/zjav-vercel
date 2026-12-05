@@ -118,4 +118,20 @@ export const caseStudies: CaseStudy[] = [
     cover: "/case-studies/wellspace.jpg",
     accent: "#2A36FF",
   },
+  {
+    slug: "tatraview",
+    name: "TatraView",
+    domain: "tatraview.zjav.sk",
+    liveUrl: "https://tatraview.zjav.sk/sk",
+    caseStudyUrl: "https://tatraview.zjav.sk/case-study",
+    manualUrl: "https://tatraview.zjav.sk/case-study/manual",
+    tag: "Sprievodca Vysokými Tatrami",
+    year: "2026",
+    headline: "Ku každému výhľadu overené číslo.",
+    description:
+      "Ľudia nehľadajú krajšie fotky Tatier, hľadajú, čo je dnes otvorené. TatraView preto ku každému miestu pridáva výšku, čas túry tam a späť a stav sezónnej uzávery, ktorý sa počíta z dnešného dátumu. Symbol hrebeňa jedným ťahom, krém, atrament a jediný akcent vo farbe plesa. 26 miest, 11 skrytých klenotov a 90 statických stránok v troch jazykoch.",
+    scope: ["Desk research", "Symbol a identita", "Brand manuál", "Design systém", "Web SK/EN/PL"],
+    cover: "/case-studies/tatraview.jpg",
+    accent: "#9CC3D5",
+  },
 ];
