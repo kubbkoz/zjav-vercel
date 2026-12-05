@@ -633,7 +633,7 @@
   }
   .panel {
     position: sticky;
-    top: calc(var(--bar-h) + 20px + var(--i) * 10px);
+    top: calc(var(--bar-h) + 20px + var(--i) * 8px);
     padding-bottom: 36px;
   }
   .card {

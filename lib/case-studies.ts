@@ -1,5 +1,6 @@
-// Case studies listed on /case-studies. Each one lives on the project's own
-// subdomain (single source of truth) — this list only links out to it.
+// Case studies and projects listed on /case-studies. Each case study lives on
+// the project's own domain (single source of truth) — this list only links
+// out to it. A project without a written case study has just a live site.
 // The page is standalone: it does not use the zjav.sk navigation or design.
 // To add a case study: append an entry and drop a 16:10 cover into
 // public/case-studies/.
@@ -9,8 +10,9 @@ export type CaseStudy = {
   name: string;
   domain: string;
   liveUrl: string;
-  caseStudyUrl: string;
-  manualUrl: string;
+  /** Omitted for projects shown without a written case study. */
+  caseStudyUrl?: string;
+  manualUrl?: string;
   tag: string;
   year: string;
   headline: string;
@@ -133,5 +135,33 @@ export const caseStudies: CaseStudy[] = [
     scope: ["Desk research", "Symbol a identita", "Brand manuál", "Design systém", "Web SK/EN/PL"],
     cover: "/case-studies/tatraview.jpg",
     accent: "#9CC3D5",
+  },
+  {
+    slug: "austria-tara-transport",
+    name: "Austria Tara Transport",
+    domain: "austriataratransport.com",
+    liveUrl: "https://austriataratransport.com/de",
+    tag: "Chauffeur služba vo Viedni",
+    year: "2026",
+    headline: "Cena skôr než rezervácia.",
+    description:
+      "Redizajn staršieho webu viedenskej chauffeur služby. Kalkulačka s fixnou cenou podľa trasy a vozidla je hneď na úvodnej obrazovke. Web v nemčine a angličtine predstavuje flotilu Mercedes-Benz, letiskové transfery a denné výlety. SEO: jazykové verzie, štruktúrované dáta firmy a texty podľa toho, čo ľudia vo Viedni hľadajú.",
+    scope: ["Redizajn webu", "SEO optimalizácia", "Cenová kalkulačka", "Web DE/EN"],
+    cover: "/case-studies/austriatara.jpg",
+    accent: "#D4A24C",
+  },
+  {
+    slug: "mtsport",
+    name: "MTSPORT",
+    domain: "mtsport.sk",
+    liveUrl: "https://mtsport.sk/",
+    tag: "E-shop s bicyklami a e-bikami",
+    year: "2026",
+    headline: "Bicykel online, servis v predajni.",
+    description:
+      "E-shop a kamenná predajňa v Lokci pod jednou značkou: bicykle, elektrobicykle, doplnky, komponenty a oblečenie. Úvod patrí aktuálnej kampani a vyhľadávaniu, pod ním sú kategórie, novinky a dôvody, prečo nakúpiť práve tu — odborný servis e-bikov, poradenstvo a doručenie zmontovaného bicykla až domov.",
+    scope: ["E-shop"],
+    cover: "/case-studies/mtsport.jpg",
+    accent: "#E0121B",
   },
 ];
