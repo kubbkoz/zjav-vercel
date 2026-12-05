@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect } from "react";
+import { useModal } from "@/components/landing/modal-provider";
+
+// Progressive enhancement for /case-studies. The page is fully readable
+// without this: it only adds scroll reveals, the drifting cover wall, the
+// scale-down of stacked panels and the running "03 / 07" counter.
+export function CaseStudiesMotion() {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>("[data-cs-root]");
+    if (!root) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-cs-panel]"));
+    const counter = root.querySelector<HTMLElement>("[data-cs-current]");
+    const wall = root.querySelector<HTMLElement>("[data-cs-wall]");
+    const pad = (n: number) => String(n).padStart(2, "0");
+
+    // Reveals
+    let observer: IntersectionObserver | undefined;
+    if (!reduced) {
+      root.dataset.motion = "on";
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            (entry.target as HTMLElement).dataset.in = "";
+            observer?.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+      );
+      root.querySelectorAll("[data-reveal]").forEach((el) => observer?.observe(el));
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+
+      if (wall && !reduced) {
+        const rect = wall.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+          wall.style.setProperty("--shift", `${((vh - rect.top) * 0.16).toFixed(1)}px`);
+        }
+      }
+
+      let current = 1;
+      panels.forEach((panel, i) => {
+        const rect = panel.getBoundingClientRect();
+        if (rect.top < vh * 0.55) current = i + 1;
+        if (reduced) return;
+        const next = panels[i + 1];
+        const sticky = getComputedStyle(panel).position === "sticky";
+        let covered = 0;
+        if (next && sticky) {
+          covered = 1 - (next.getBoundingClientRect().top - rect.top) / rect.height;
+          covered = Math.min(1, Math.max(0, covered));
+        }
+        panel.style.setProperty("--covered", covered.toFixed(3));
+      });
+      if (counter) counter.textContent = pad(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+      observer?.disconnect();
+      delete root.dataset.motion;
+    };
+  }, []);
+
+  return null;
+}
+
+export function ContactCta({ className, children }: { className?: string; children: React.ReactNode }) {
+  const { openModal } = useModal();
+  return (
+    <button type="button" className={className} onClick={() => openModal()}>
+      {children}
+    </button>
+  );
+}

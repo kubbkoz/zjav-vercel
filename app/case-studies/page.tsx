@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Archivo } from "next/font/google";
 import { caseStudies } from "@/lib/case-studies";
+import { CaseStudiesMotion, ContactCta } from "./case-studies-motion";
 import styles from "./case-studies.module.css";
 
 // Standalone page: no zjav.sk navigation, footer or design tokens.
@@ -75,126 +76,213 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function CaseStudiesPage() {
   const total = pad(caseStudies.length);
+  // Two rows for the drifting cover wall, each repeated so it never runs out.
+  const rowA = [...caseStudies, ...caseStudies];
+  const rowB = [...caseStudies.slice().reverse(), ...caseStudies.slice().reverse()];
 
   return (
-    <div className={`${styles.page} ${archivo.variable}`}>
+    <div className={`${styles.page} ${archivo.variable}`} data-cs-root>
       {/* The root layout paints the zjav.sk background; this page is black edge to edge. */}
       <style>{`html,body{background:#000}`}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <CaseStudiesMotion />
 
-      <main className={styles.wrap}>
-        <header className={styles.top}>
-          <span className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true" />
-            zjav studio
-          </span>
-          <span className={styles.count} aria-hidden="true">
-            {total} / {total}
-          </span>
-        </header>
-
-        <p className={`${styles.sign} ${styles.rise}`}>
-          <b>{total}</b>
-          <span>Case studies</span>
-        </p>
-
-        <h1 className={`${styles.title} ${styles.rise}`} style={{ "--d": "0.08s" } as CSSProperties}>
-          Značky a weby
-          <strong>v case studies.</strong>
-        </h1>
-
-        <a
-          href={instagramUrl}
-          target="_blank"
-          rel="noopener"
-          className={`${styles.profile} ${styles.rise}`}
-          style={{ "--d": "0.16s" } as CSSProperties}
-          aria-label="Instagram profil @zjavka.jakub"
-        >
-          <span className={styles.avatar}>
-            <Image src="/case-studies/profile.jpg" alt="Jakub Zjavka" width={336} height={336} priority />
-          </span>
-          <span className={styles.profileText}>
-            <span className={styles.handle}>@zjavka.jakub</span>
-            <span className={styles.byline}>Case studies by zjav studio</span>
-          </span>
-          <span className={styles.follow}>
-            Instagram
-            <span className={styles.arrow}>
-              <Arrow />
-            </span>
-          </span>
+      <header className={styles.bar}>
+        <a href="#top" className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true" />
+          zjav studio
         </a>
+        <span className={styles.count} aria-hidden="true">
+          <span data-cs-current>01</span> / {total}
+        </span>
+        <a href={instagramUrl} target="_blank" rel="noopener" className={styles.barLink}>
+          @zjavka.jakub
+          <Arrow />
+        </a>
+      </header>
 
-        <ul className={styles.list}>
-          {caseStudies.map((cs, i) => (
-            <li key={cs.slug} className={styles.rise} style={{ "--d": `${0.24 + i * 0.08}s` } as CSSProperties}>
-              <article className={styles.card}>
-                <a
-                  href={cs.caseStudyUrl}
-                  target="_blank"
-                  rel="noopener"
-                  className={styles.cover}
-                  aria-label={`Čítať case study ${cs.name}`}
-                >
-                  <Image
-                    src={cs.cover}
-                    alt={`Úvodná obrazovka webu ${cs.name}`}
-                    fill
-                    priority={i === 0}
-                    sizes="(min-width: 860px) 560px, 100vw"
-                  />
-                </a>
+      <main id="top">
+        <section className={styles.hero}>
+          <p className={styles.sign}>
+            <b>{total}</b>
+            <span>Case studies</span>
+          </p>
 
-                <div className={styles.body}>
-                  <p className={styles.meta}>
-                    <span className={styles.dot} style={{ background: cs.accent }} aria-hidden="true" />
-                    {cs.tag}
-                    <span className={styles.metaIndex}>
-                      {pad(i + 1)} / {total}
-                    </span>
-                  </p>
-                  <h2 className={styles.name}>{cs.name}</h2>
-                  <p className={styles.headline}>{cs.headline}</p>
-                  <p className={styles.desc}>{cs.description}</p>
+          <h1 className={styles.title}>
+            <span className={styles.line}>
+              <span className={styles.lineIn}>Značky a weby</span>
+            </span>
+            <span className={styles.line}>
+              <strong className={styles.lineIn} style={{ "--d": "0.09s" } as CSSProperties}>
+                v case studies.
+              </strong>
+            </span>
+          </h1>
 
-                  <ul className={styles.scope} aria-label="Rozsah práce">
-                    {cs.scope.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+          <div className={styles.heroFoot}>
+            <p className={`${styles.lede} ${styles.rise}`} style={{ "--d": "0.34s" } as CSSProperties}>
+              {caseStudies.length} projektov od zadania po ostrý web. Ku každému case study, brand manuál a odklik
+              na živý web.
+            </p>
 
-                  <div className={styles.actions}>
-                    <a href={cs.liveUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillPrimary}`}>
-                      <span className={styles.pillLabel}>
-                        <b>Živý web</b>
-                        <span>{cs.domain}</span>
-                      </span>
-                      <span className={styles.arrow}>
-                        <Arrow />
-                      </span>
-                    </a>
-                    <a href={cs.caseStudyUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillGhost}`}>
-                      <span className={styles.pillLabel}>Celá case study</span>
-                      <span className={styles.arrow}>
-                        <Arrow />
-                      </span>
-                    </a>
-                    <a href={cs.manualUrl} target="_blank" rel="noopener" className={styles.manual}>
-                      Brand manuál
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener"
+              className={`${styles.profile} ${styles.rise}`}
+              style={{ "--d": "0.44s" } as CSSProperties}
+              aria-label="Instagram profil @zjavka.jakub"
+            >
+              <span className={styles.avatar}>
+                <Image src="/case-studies/profile.jpg" alt="Jakub Zjavka" width={336} height={336} priority />
+              </span>
+              <span className={styles.profileText}>
+                <span className={styles.handle}>@zjavka.jakub</span>
+                <span className={styles.byline}>Case studies by zjav studio</span>
+              </span>
+              <span className={styles.arrow}>
+                <Arrow />
+              </span>
+            </a>
+          </div>
+        </section>
 
-        <div className={styles.trail} aria-hidden="true">
-          {Array.from({ length: 8 }, (_, i) => (
-            <i key={i} />
+        <div className={styles.wall} data-cs-wall aria-hidden="true">
+          {[rowA, rowB].map((row, r) => (
+            <div key={r} className={styles.wallRow}>
+              {row.map((cs, i) => (
+                <span key={`${cs.slug}-${i}`} className={styles.tile}>
+                  <Image src={cs.cover} alt="" fill sizes="340px" />
+                </span>
+              ))}
+            </div>
           ))}
         </div>
+
+        <section className={styles.works} aria-labelledby="works-title">
+          <div className={styles.worksHead}>
+            <h2 id="works-title" className={styles.label} data-reveal>
+              / Index
+            </h2>
+            <ol className={styles.index}>
+              {caseStudies.map((cs, i) => (
+                <li key={cs.slug} data-reveal style={{ "--d": `${i * 0.05}s` } as CSSProperties}>
+                  <a href={`#${cs.slug}`}>
+                    <span className={styles.indexNo}>{pad(i + 1)}</span>
+                    <span className={styles.indexName}>{cs.name}</span>
+                    <span className={styles.indexTag}>{cs.tag}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ol className={styles.stack}>
+            {caseStudies.map((cs, i) => (
+              <li
+                key={cs.slug}
+                id={cs.slug}
+                className={styles.panel}
+                data-cs-panel
+                style={{ "--i": i } as CSSProperties}
+              >
+                <article className={styles.card} data-reveal>
+                  <a
+                    href={cs.caseStudyUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className={styles.cover}
+                    aria-label={`Čítať case study ${cs.name}`}
+                  >
+                    <Image
+                      src={cs.cover}
+                      alt={`Úvodná obrazovka webu ${cs.name}`}
+                      fill
+                      priority={i === 0}
+                      sizes="(min-width: 1024px) 960px, 100vw"
+                    />
+                    <span className={styles.coverTag}>
+                      Čítať case study
+                      <span className={styles.arrow}>
+                        <Arrow />
+                      </span>
+                    </span>
+                  </a>
+
+                  <div className={styles.body}>
+                    <p className={styles.meta}>
+                      <span className={styles.dot} style={{ background: cs.accent }} aria-hidden="true" />
+                      {cs.tag}
+                      <span className={styles.metaIndex}>
+                        {pad(i + 1)} / {total}
+                      </span>
+                    </p>
+                    <h3 className={styles.name}>{cs.name}</h3>
+                    <p className={styles.headline}>{cs.headline}</p>
+                    <p className={styles.desc}>{cs.description}</p>
+
+                    <ul className={styles.scope} aria-label="Rozsah práce">
+                      {cs.scope.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+
+                    <div className={styles.actions}>
+                      <a href={cs.liveUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillPrimary}`}>
+                        <span className={styles.pillLabel}>
+                          <b>Živý web</b>
+                          <span>{cs.domain}</span>
+                        </span>
+                        <span className={styles.arrow}>
+                          <Arrow />
+                        </span>
+                      </a>
+                      <a href={cs.caseStudyUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillGhost}`}>
+                        <span className={styles.pillLabel}>Case study</span>
+                        <span className={styles.arrow}>
+                          <Arrow />
+                        </span>
+                      </a>
+                      <a href={cs.manualUrl} target="_blank" rel="noopener" className={styles.manual}>
+                        Brand manuál
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className={styles.outro}>
+          <p className={styles.label} data-reveal>
+            / {pad(caseStudies.length + 1)}
+          </p>
+          <h2 className={styles.outroTitle} data-reveal>
+            Ďalšia môže
+            <strong>byť vaša.</strong>
+          </h2>
+          <p className={styles.outroText} data-reveal>
+            Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu.
+          </p>
+          <div className={styles.outroActions} data-reveal>
+            <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>
+              <span className={styles.pillLabel}>
+                <b>Chcem náhľad zadarmo</b>
+              </span>
+              <span className={styles.arrow}>
+                <Arrow />
+              </span>
+            </ContactCta>
+            <a href={instagramUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillGhost}`}>
+              <span className={styles.pillLabel}>Instagram</span>
+              <span className={styles.arrow}>
+                <Arrow />
+              </span>
+            </a>
+          </div>
+        </section>
+
         <footer className={styles.foot}>
           <span>© 2026 zjav studio</span>
           <a href={instagramUrl} target="_blank" rel="noopener">
