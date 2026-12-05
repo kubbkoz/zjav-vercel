@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Cookies from "js-cookie";
 import { X, ChevronDown, ChevronUp, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -92,11 +92,28 @@ interface CookieConsentProps {
 
 export function CookieBanner({ onOpenSettings }: CookieConsentProps) {
   const [visible, setVisible] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const saved = Cookies.get(COOKIE_KEY);
     if (!saved) setVisible(true);
   }, []);
+
+  // Publish the banner's height so the floating buttons (scroll-to-top.tsx)
+  // can sit above it instead of underneath, where they cannot be clicked.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!visible || !el) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--cookie-banner-h", `${el.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-banner-h");
+    };
+  }, [visible]);
 
   const acceptAll = () => {
     const all = { necessary: true, analytics: true, marketing: true };
@@ -114,7 +131,7 @@ export function CookieBanner({ onOpenSettings }: CookieConsentProps) {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6 pointer-events-none">
+    <div ref={wrapRef} className="fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6 pointer-events-none">
       <div className="max-w-2xl mx-auto pointer-events-auto bg-background border border-foreground/15 shadow-2xl p-5 md:p-6 animate-modal-in"
         style={{ boxShadow: "0 0 40px rgba(0,191,255,0.06)" }}
       >
