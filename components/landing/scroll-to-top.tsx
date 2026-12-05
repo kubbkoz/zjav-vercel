@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowRight } from "lucide-react";
 import { useModal } from "./modal-provider";
 
 export function ScrollToTop() {
   const { openModal } = useModal();
+  // The floating CTA is mobile-only across the site; /case-studies has no
+  // navigation or contact section, so there it stays visible on desktop too.
+  const pathname = usePathname() ?? "/";
+  const ctaOnDesktop = pathname === "/case-studies" || pathname.startsWith("/case-studies/");
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -22,11 +27,11 @@ export function ScrollToTop() {
 
   return (
     <>
-      {/* Floating CTA — mobile only, centered */}
+      {/* Floating CTA — centered; mobile only except on /case-studies */}
       <button
         onClick={() => openModal()}
         aria-label="Náhľad zadarmo"
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 sm:hidden flex items-center gap-2 px-6 h-12 rounded-lg bg-zjav text-background font-medium text-sm glow-zjav transition-all duration-300 ${
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 ${ctaOnDesktop ? "" : "sm:hidden"} flex items-center gap-2 px-6 h-12 rounded-lg bg-zjav hover:bg-zjav-dark text-background font-medium text-sm glow-zjav transition-all duration-300 ${
           visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
         }`}
       >
