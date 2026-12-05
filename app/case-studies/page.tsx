@@ -18,9 +18,9 @@ const archivo = Archivo({
 const siteUrl = "https://zjav.sk";
 const pageUrl = `${siteUrl}/case-studies`;
 const instagramUrl = "https://www.instagram.com/zjavka.jakub/";
-const title = "Case studies by zjav studio";
+const title = "Case studies a projekty by zjav studio";
 const description =
-  "Značky a weby od zadania po ostrý web. Case studies projektov BUILDTECH, Avora Tatry, FINRO, SUSTCO, LYV, Well Space a TatraView — s odklikom na živý web.";
+  "Značky a weby od zadania po ostrý web. Case studies a projekty: BUILDTECH, Avora Tatry, FINRO, SUSTCO, LYV, Well Space, TatraView, Austria Tara Transport a MTSPORT — s odklikom na živý web.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -53,10 +53,10 @@ const jsonLd = {
       position: i + 1,
       item: {
         "@type": "CreativeWork",
-        name: `${cs.name} — case study`,
+        name: cs.caseStudyUrl ? `${cs.name} — case study` : cs.name,
         headline: cs.headline,
         description: cs.description,
-        url: cs.caseStudyUrl,
+        url: cs.caseStudyUrl ?? cs.liveUrl,
         image: `${siteUrl}${cs.cover}`,
         about: cs.liveUrl,
       },
@@ -105,7 +105,7 @@ export default function CaseStudiesPage() {
         <section className={styles.hero}>
           <p className={styles.sign}>
             <b>{total}</b>
-            <span>Case studies</span>
+            <span>Case studies &amp; projekty</span>
           </p>
 
           <h1 className={styles.title}>
@@ -121,8 +121,8 @@ export default function CaseStudiesPage() {
 
           <div className={styles.heroFoot}>
             <p className={`${styles.lede} ${styles.rise}`} style={{ "--d": "0.34s" } as CSSProperties}>
-              {caseStudies.length} projektov od zadania po ostrý web. Ku každému case study, brand manuál a odklik
-              na živý web.
+              {caseStudies.length} projektov od zadania po ostrý web. Živé weby, case studies a brand manuály na
+              jeden klik.
             </p>
 
             <a
@@ -188,11 +188,11 @@ export default function CaseStudiesPage() {
               >
                 <article className={styles.card} data-reveal>
                   <a
-                    href={cs.caseStudyUrl}
+                    href={cs.caseStudyUrl ?? cs.liveUrl}
                     target="_blank"
                     rel="noopener"
                     className={styles.cover}
-                    aria-label={`Čítať case study ${cs.name}`}
+                    aria-label={cs.caseStudyUrl ? `Čítať case study ${cs.name}` : `Otvoriť web ${cs.name}`}
                   >
                     <Image
                       src={cs.cover}
@@ -202,7 +202,7 @@ export default function CaseStudiesPage() {
                       sizes="(min-width: 1024px) 960px, 100vw"
                     />
                     <span className={styles.coverTag}>
-                      Čítať case study
+                      {cs.caseStudyUrl ? "Čítať case study" : "Otvoriť web"}
                       <span className={styles.arrow}>
                         <Arrow />
                       </span>
@@ -237,15 +237,19 @@ export default function CaseStudiesPage() {
                           <Arrow />
                         </span>
                       </a>
-                      <a href={cs.caseStudyUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillGhost}`}>
-                        <span className={styles.pillLabel}>Case study</span>
-                        <span className={styles.arrow}>
-                          <Arrow />
-                        </span>
-                      </a>
-                      <a href={cs.manualUrl} target="_blank" rel="noopener" className={styles.manual}>
-                        Brand manuál
-                      </a>
+                      {cs.caseStudyUrl && (
+                        <a href={cs.caseStudyUrl} target="_blank" rel="noopener" className={`${styles.pill} ${styles.pillGhost}`}>
+                          <span className={styles.pillLabel}>Case study</span>
+                          <span className={styles.arrow}>
+                            <Arrow />
+                          </span>
+                        </a>
+                      )}
+                      {cs.manualUrl && (
+                        <a href={cs.manualUrl} target="_blank" rel="noopener" className={styles.manual}>
+                          Brand manuál
+                        </a>
+                      )}
                     </div>
                   </div>
                 </article>

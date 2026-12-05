@@ -65,7 +65,7 @@ export function MaintenancePage() {
           href="/case-studies"
           className="group mt-10 inline-flex items-center justify-center gap-3 h-14 px-8 rounded-lg bg-zjav hover:bg-zjav-dark text-background font-medium glow-zjav transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zjav"
         >
-          Pozrite si Case Studies
+          Pozrite si case studies a projekty
           <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
         </a>
       </div>
