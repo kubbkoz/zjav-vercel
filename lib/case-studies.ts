@@ -150,18 +150,4 @@ export const caseStudies: CaseStudy[] = [
     cover: "/case-studies/austriatara.jpg",
     accent: "#D4A24C",
   },
-  {
-    slug: "mtsport",
-    name: "MTSPORT",
-    domain: "mtsport.sk",
-    liveUrl: "https://mtsport.sk/",
-    tag: "E-shop s bicyklami a e-bikami",
-    year: "2026",
-    headline: "E-shop postavený od základov.",
-    description:
-      "Kompletný vývoj e-commerce obchodu na mieru. Headless frontend v Nuxte nad Shopware backendom, migrácia z WooCommerce a vlastné pluginy pre to, čo štandard nepokrýva. Platobné brány na mieru, napojenie na banku a na dopravcov. K tomu AI data hub a SEO.",
-    scope: ["E-shop na mieru", "Headless Nuxt", "Shopware", "Migrácia z WooCommerce", "Custom pluginy", "Platobné brány", "Banka a dopravcovia", "AI data hub", "SEO"],
-    cover: "/case-studies/mtsport.jpg",
-    accent: "#E0121B",
-  },
 ];

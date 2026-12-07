@@ -20,7 +20,7 @@ const pageUrl = `${siteUrl}/case-studies`;
 const instagramUrl = "https://www.instagram.com/zjavka.jakub/";
 const title = "Case studies a projekty by zjav studio";
 const description =
-  "Značky a weby od zadania po ostrý web. Case studies a projekty: BUILDTECH, Avora Tatry, FINRO, SUSTCO, LYV, Well Space, TatraView, Austria Tara Transport a MTSPORT — s odklikom na živý web.";
+  "Značky a weby od zadania po ostrý web. Case studies a projekty: BUILDTECH, Avora Tatry, FINRO, SUSTCO, LYV, Well Space, TatraView a Austria Tara Transport — s odklikom na živý web.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -174,6 +174,10 @@ export default function CaseStudiesPage() {
                   </a>
                 </li>
               ))}
+              <li className={styles.indexMore} data-reveal>
+                <span className={styles.indexNo}>+</span>
+                <span className={styles.indexName}>Množstvo ďalších projektov…</span>
+              </li>
             </ol>
           </div>
 
@@ -256,6 +260,11 @@ export default function CaseStudiesPage() {
               </li>
             ))}
           </ol>
+
+          <p className={styles.more} data-reveal>
+            <span className={styles.moreNo}>+</span>
+            Množstvo ďalších projektov…
+          </p>
         </section>
 
         <section className={styles.outro}>
