@@ -64,6 +64,17 @@ const jsonLd = {
   },
 };
 
+// One wordmark everywhere: ZJAV bold + STUDIO thin, set solid, brand-blue dot.
+function Wordmark({ small = false }: { small?: boolean }) {
+  return (
+    <span className={`${styles.wordmark} ${small ? styles.wordmarkSmall : ""}`} aria-label="zjav studio">
+      <b>ZJAV</b>
+      <span>STUDIO</span>
+      <i aria-hidden="true" />
+    </span>
+  );
+}
+
 function Arrow() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -89,8 +100,7 @@ export default function CaseStudiesPage() {
 
       <header className={styles.bar}>
         <a href="#top" className={styles.brand}>
-          <span className={styles.brandMark} aria-hidden="true" />
-          zjav studio
+          <Wordmark />
         </a>
         <span className={styles.count} aria-hidden="true">
           <span data-cs-current>01</span> / {total}
@@ -153,7 +163,9 @@ export default function CaseStudiesPage() {
               </span>
               <span className={styles.profileText}>
                 <span className={styles.handle}>@zjavka.jakub</span>
-                <span className={styles.byline}>Case studies by zjav studio</span>
+                <span className={styles.byline}>
+                  Case studies by <Wordmark small />
+                </span>
               </span>
               <span className={styles.arrow}>
                 <Arrow />
@@ -312,7 +324,9 @@ export default function CaseStudiesPage() {
         </section>
 
         <footer className={styles.foot}>
-          <span>© 2026 zjav studio</span>
+          <span className={styles.footBrand}>
+            © 2026 <Wordmark small />
+          </span>
           <a href={instagramUrl} target="_blank" rel="noopener">
             Instagram · @zjavka.jakub
           </a>
