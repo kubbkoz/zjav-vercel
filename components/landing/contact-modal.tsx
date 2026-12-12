@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, ArrowRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { X, ArrowRight, ArrowLeft, Check, AlertCircle, Loader2, Send } from "lucide-react";
 import { hasMarketingConsent } from "./cookie-consent";
 import type { ModalContext } from "./modal-provider";
+import s from "./contact-modal.module.css";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -13,14 +13,47 @@ interface ContactModalProps {
 }
 
 type Status = "idle" | "sending" | "success" | "error";
+type Step = 0 | 1 | 2;
 
-const budgetOptions = [
-  "Do 500 €",
-  "500 – 1 000 €",
-  "1 000 – 2 500 €",
-  "Viac ako 2 500 €",
-  "Neviem, poraďte mi",
+const INDUSTRIES = [
+  "Služby a poradenstvo",
+  "Remeslo a stavebníctvo",
+  "Gastro a ubytovanie",
+  "Zdravie a krása",
+  "Obchod / e-shop",
+  "Iné",
 ];
+
+const NEEDS = [
+  "Nový web",
+  "Redizajn webu",
+  "E-shop",
+  "SEO a viditeľnosť",
+  "Správa a údržba",
+  "Niečo iné",
+];
+
+const STEPS = [
+  { label: "O vás", kicker: "Krok 1 — kontakt", title: "Komu sa ozvem?", sub: "Stačia 3 údaje. Ozvem sa do 24 hodín." },
+  { label: "Firma", kicker: "Krok 2 — firma", title: "Pre koho bude web?", sub: "Nech viem, s čím prídem do rozhovoru." },
+  { label: "Potreba", kicker: "Krok 3 — zadanie", title: "Čo potrebujete?", sub: "Vyberte jedno alebo viac. Detaily doladíme spolu." },
+] as const;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  company: "",
+  website: "",
+  industry: "",
+  needs: [] as string[],
+  message: "",
+  honeypot: "", // hidden — bots fill this
+};
+type Form = typeof EMPTY_FORM;
+type Errors = Partial<Record<keyof Form, string>>;
 
 // Reflects the modal's state in the URL (?form=open / ?form=submitted) so
 // Google Analytics can pick it up as a trackable pageview/history change,
@@ -61,30 +94,45 @@ function trackLeadEvent(email: string, phone: string, contentName: string) {
   }).catch(() => {});
 }
 
+function validateStep(step: Step, form: Form): Errors {
+  const e: Errors = {};
+  if (step === 0) {
+    if (form.name.trim().length < 2) e.name = "Napíšte meno a priezvisko.";
+    if (!EMAIL_RE.test(form.email.trim())) e.email = "Skontrolujte email.";
+    const digits = form.phone.replace(/\D/g, "");
+    if (form.phone.trim() && digits.length < 9) e.phone = "Číslo vyzerá neúplné.";
+  }
+  if (step === 1) {
+    if (form.company.trim().length < 2) e.company = "Napíšte názov firmy alebo webu.";
+    if (!form.industry) e.industry = "Vyberte zameranie.";
+  }
+  if (step === 2) {
+    if (form.needs.length === 0) e.needs = "Vyberte aspoň jednu možnosť.";
+  }
+  return e;
+}
+
+function CheckMark() {
+  return <Check aria-hidden="true" strokeWidth={3} />;
+}
+
 export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [step, setStep] = useState<Step>(0);
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [shake, setShake] = useState(0);
+  const [shaking, setShaking] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [form, setForm] = useState<Form>(EMPTY_FORM);
   const formLoadedAtRef = useRef<number>(0);
-
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-    budget: "",
-    features: "",
-    honeypot: "", // hidden — bots fill this
-  });
-
-  const firstInputRef = useRef<HTMLInputElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const isPackage = context.type === "package";
 
-  // Focus trap + ESC close
+  // ESC close + scroll lock
   useEffect(() => {
     if (!isOpen) return;
-    firstInputRef.current?.focus();
-
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -101,14 +149,13 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
     if (isOpen) {
       setStatus("idle");
       setErrorMsg("");
+      setStep(0);
+      setDir("fwd");
+      setErrors({});
       setForm({
-        name: "",
-        email: "",
-        phone: "",
+        ...EMPTY_FORM,
+        needs: [],
         message: context.type === "package" ? `Mám záujem o balík ${context.packageName}.` : "",
-        budget: "",
-        features: "",
-        honeypot: "",
       });
       formLoadedAtRef.current = Date.now();
       setFormUrlParam("open");
@@ -120,6 +167,17 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // Focus the first field of each step once it has animated in
+  useEffect(() => {
+    if (!isOpen || status === "success") return;
+    const t = window.setTimeout(() => {
+      const el = bodyRef.current?.querySelector<HTMLElement>("input:not([tabindex='-1']), button[aria-pressed]");
+      el?.focus({ preventScroll: true });
+      bodyRef.current?.scrollTo({ top: 0 });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [isOpen, step, status]);
+
   const handleOverlayClick = useCallback(
     (e: React.MouseEvent) => {
       if (e.target === overlayRef.current) onClose();
@@ -127,18 +185,35 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
     [onClose]
   );
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const set = (name: keyof Form, value: string | string[]) => {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    set(e.target.name as keyof Form, e.target.value);
+
+  const toggleNeed = (need: string) =>
+    set("needs", form.needs.includes(need) ? form.needs.filter((n) => n !== need) : [...form.needs, need]);
+
+  const fail = (errs: Errors) => {
+    setErrors(errs);
+    setShaking(true);
+    setShake((n) => n + 1);
+  };
+
+  const goBack = () => {
+    if (step === 0) return;
+    setDir("back");
+    setShaking(false);
+    setErrors({});
+    setStep((step - 1) as Step);
+  };
+
+  const submit = async () => {
     if (status === "sending") return;
     setStatus("sending");
     setErrorMsg("");
-
     const packageName = isPackage ? context.packageName : undefined;
 
     try {
@@ -147,77 +222,185 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          name: form.name.trim(),
+          email: form.email.trim(),
           packageName,
           formLoadedAt: formLoadedAtRef.current,
         }),
       });
-
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setErrorMsg(data.error || "Niečo sa pokazilo.");
+        setErrorMsg(data.error || "Niečo sa pokazilo. Skúste to znova.");
         setStatus("error");
         return;
       }
 
       setStatus("success");
       setFormUrlParam("submitted");
-      trackLeadEvent(form.email, form.phone, packageName ?? "Kontaktný formulár");
+      trackLeadEvent(form.email.trim(), form.phone, packageName ?? "Kontaktný formulár");
     } catch {
       setErrorMsg("Odoslanie zlyhalo. Skúste znova alebo napíšte priamo na hello@zjav.sk");
       setStatus("error");
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validateStep(step, form);
+    if (Object.keys(errs).length) return fail(errs);
+    if (step < 2) {
+      setDir("fwd");
+      setShaking(false);
+      setStep((step + 1) as Step);
+      return;
+    }
+    submit();
+  };
+
   if (!isOpen) return null;
+
+  const firstName = form.name.trim().split(/\s+/)[0] || "";
+  const meta = STEPS[step];
+
+  const field = (
+    name: "name" | "email" | "phone" | "company" | "website",
+    label: string,
+    opts: { type?: string; placeholder: string; autoComplete?: string; inputMode?: "email" | "tel" | "url" | "text"; required?: boolean }
+  ) => {
+    const value = form[name];
+    const valid =
+      !errors[name] &&
+      value.trim() !== "" &&
+      Object.keys(validateStep(step, { ...form, [name]: value })).every((k) => k !== name);
+    return (
+      <div className={s.field}>
+        <label className={s.label} htmlFor={`cf-${name}`}>
+          <span>
+            {label} {opts.required && <em>*</em>}
+          </span>
+          {!opts.required && <span className={s.opt}>nepovinné</span>}
+        </label>
+        <div className={s.control}>
+          <input
+            id={`cf-${name}`}
+            name={name}
+            type={opts.type ?? "text"}
+            inputMode={opts.inputMode}
+            autoComplete={opts.autoComplete}
+            value={value}
+            onChange={handleChange}
+            placeholder={opts.placeholder}
+            aria-invalid={!!errors[name]}
+            aria-describedby={errors[name] ? `cf-${name}-err` : undefined}
+            className={`${s.input} ${errors[name] ? s.invalid : ""}`}
+          />
+          {valid && (
+            <svg className={s.ok} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </div>
+        {errors[name] && (
+          <p id={`cf-${name}-err`} className={s.err} role="alert">
+            {errors[name]}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6"
-      style={{ background: "rgba(5, 8, 18, 0.88)", backdropFilter: "blur(14px)" }}
+      className={s.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label="Kontaktný formulár"
+      aria-label="Nezáväzný dopyt"
     >
-      <div className="relative w-full sm:w-[480px] sm:max-w-[480px] sm:min-h-0 h-full sm:h-auto max-h-screen sm:max-h-[90vh] bg-background border border-zjav/30 glow-zjav shadow-2xl animate-modal-in overflow-y-auto">
-        {/* Header bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <span className="font-display text-lg uppercase tracking-tight">
-              ZJAV<span className="text-zjav">_</span>
+      <div className={s.panel}>
+        <div className={s.head}>
+          <div className={s.brand}>
+            <span className={s.logo}>
+              ZJAV<span>_</span>
             </span>
-            <span className="text-xs font-mono text-muted-foreground border border-zjav/20 px-2 py-0.5">
-              {isPackage ? `balík: ${context.packageName}` : "dopyt"}
-            </span>
+            <span className={s.tag}>{isPackage ? `balík: ${context.packageName}` : "nezáväzný dopyt"}</span>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Zavrieť"
-          >
-            <X className="w-4 h-4" />
+          <button type="button" onClick={onClose} className={s.close} aria-label="Zavrieť">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="px-6 py-8">
-          {status === "success" ? (
-            <div className="flex flex-col items-center text-center py-8 gap-4">
-              <CheckCircle className="w-12 h-12 text-signal" />
-              <h3 className="text-xl font-display uppercase">Správa odoslaná</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-                Ozvem sa do <span className="text-foreground">24 hodín</span>. Potvrdenie sme odoslali na váš email.
-              </p>
-              <Button
-                onClick={onClose}
-                className="mt-4 bg-zjav hover:bg-zjav-dark text-background rounded-lg px-8"
-              >
-                Zavrieť
-              </Button>
+        {status === "success" ? (
+          <div className={s.success} role="status" aria-live="polite">
+            <div className={s.burst} aria-hidden="true">
+              <span className={s.ring} />
+              <span className={`${s.ring} ${s.two}`} />
+              <span className={s.badge} />
+              {Array.from({ length: 12 }).map((_, i) => (
+                <span
+                  key={i}
+                  className={s.particle}
+                  style={{ "--a": `${i * 30}deg`, "--d": `${70 + (i % 3) * 14}px` } as React.CSSProperties}
+                />
+              ))}
+              <svg className={s.check} viewBox="0 0 112 112" fill="none">
+                <circle cx="56" cy="56" r="48" stroke="var(--zjav)" strokeWidth="3" transform="rotate(-90 56 56)" />
+                <path d="M38 57.5l12 12L75 44" stroke="var(--signal)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <h3 className={s.sTitle}>Správa odoslaná</h3>
+            <p className={s.sLede}>
+              {firstName ? `Ďakujem, ${firstName}. ` : "Ďakujem. "}
+              Ozvem sa do <strong>24 hodín</strong>. Potvrdenie som poslal na <strong>{form.email.trim()}</strong>.
+            </p>
+            <ol className={s.timeline}>
+              <li>
+                <span className={s.num}>01</span>
+                <div>
+                  <b>Ozvem sa do 24 hodín</b>
+                  <span>{form.phone.trim() ? "Zavolám alebo napíšem email." : "Napíšem vám na email."}</span>
+                </div>
+              </li>
+              <li>
+                <span className={s.num}>02</span>
+                <div>
+                  <b>Pripravím náhľad zadarmo</b>
+                  <span>Uvidíte návrh webu pre {form.company.trim() || "vašu firmu"} ešte pred rozhodnutím</span>
+                </div>
+              </li>
+              <li>
+                <span className={s.num}>03</span>
+                <div>
+                  <b>Rozhodnete sa vy</b>
+                  <span>Bez záväzku. Pokračujeme, len ak sa vám to páči.</span>
+                </div>
+              </li>
+            </ol>
+            <button type="button" onClick={onClose} className={`${s.next} ${s.doneBtn}`}>
+              Hotovo
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className={s.progress}>
+              <div className={s.progressMeta}>
+                <span>
+                  <b>0{step + 1}</b> / 03 · {meta.label}
+                </span>
+                <span>{["~30 s", "~20 s", "posledný krok"][step]}</span>
+              </div>
+              <div className={s.bars} aria-hidden="true">
+                {STEPS.map((_, i) => (
+                  <span key={i} className={`${s.bar} ${i < step ? s.done : ""} ${i === step ? s.current : ""}`}>
+                    <i />
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate className={s.form}>
               {/* Honeypot — hidden from real users */}
               <input
                 type="text"
@@ -227,155 +410,144 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
                 tabIndex={-1}
                 aria-hidden="true"
                 autoComplete="off"
-                style={{
-                  position: "absolute",
-                  left: "-9999px",
-                  width: "1px",
-                  height: "1px",
-                  opacity: 0,
-                  pointerEvents: "none",
-                }}
+                style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
               />
 
-              <div className="space-y-4">
-                {isPackage && (
-                  <div className="flex items-center gap-2 text-xs font-mono text-zjav border border-zjav/20 bg-zjav/5 px-3 py-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-zjav shrink-0" />
-                    Dopyt k balíku {context.packageName}
-                  </div>
-                )}
+              <div className={s.body} ref={bodyRef}>
+                <div
+                  key={`${step}-${shake}`}
+                  className={`${s.step} ${dir === "back" ? s.back : ""} ${shaking ? s.shake : ""}`}
+                >
+                  <div className={s.stagger}>
+                    <p className={s.kicker}>{meta.kicker}</p>
+                    <h3 className={s.title}>{meta.title}</h3>
+                    <p className={s.sub}>{meta.sub}</p>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                      Meno <span className="text-zjav">*</span>
-                    </label>
-                    <input
-                      ref={firstInputRef}
-                      type="text"
-                      name="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      required
-                      placeholder="Ján Novák"
-                      className="w-full bg-secondary border border-border text-foreground placeholder:text-muted-foreground/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors"
-                    />
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                      Telefón
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="+421 9xx xxx xxx"
-                      className="w-full bg-secondary border border-border text-foreground placeholder:text-muted-foreground/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                    Email <span className="text-zjav">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="jan@firma.sk"
-                    className="w-full bg-secondary border border-border text-foreground placeholder:text-muted-foreground/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors"
-                  />
-                </div>
-
-                {!isPackage && (
-                  <>
-                    <div>
-                      <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                        Aký mám rozpočet na web?
-                      </label>
-                      <select
-                        name="budget"
-                        value={form.budget}
-                        onChange={handleChange}
-                        className="w-full bg-secondary border border-border text-foreground px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors"
-                      >
-                        <option value="">Nevybrané</option>
-                        {budgetOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                        Aké chcem funkcie?
-                      </label>
-                      <textarea
-                        name="features"
-                        value={form.features}
-                        onChange={handleChange}
-                        rows={2}
-                        placeholder="Napr. kontaktný formulár, e-shop, viacjazyčnosť..."
-                        className="w-full bg-secondary border border-border text-foreground placeholder:text-muted-foreground/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors resize-none"
-                      />
-                    </div>
-                  </>
-                )}
-
-                <div>
-                  <label className="block text-xs font-mono text-muted-foreground mb-1.5 uppercase tracking-wide">
-                    Správa <span className="text-zjav">*</span>
-                  </label>
-                  <textarea
-                    name="message"
-                    value={form.message}
-                    onChange={handleChange}
-                    required
-                    rows={4}
-                    placeholder="Opíšte váš projekt, odvetvie, čo potrebujete..."
-                    className="w-full bg-secondary border border-border text-foreground placeholder:text-muted-foreground/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-zjav/60 transition-colors resize-none"
-                  />
-                </div>
-
-                {status === "error" && (
-                  <div className="flex items-center gap-2 text-red-400 text-xs font-mono border border-red-400/20 bg-red-400/5 px-3 py-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    {errorMsg}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-2">
-                  <p className="text-xs text-muted-foreground/50 font-mono">
-                    Bez záväzku · Odpoviem do 24h
-                  </p>
-                  <Button
-                    type="submit"
-                    disabled={status === "sending"}
-                    className="bg-zjav hover:bg-zjav-dark text-background rounded-lg px-6 glow-zjav font-medium group"
-                  >
-                    {status === "sending" ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Odosielam...
-                      </>
-                    ) : (
-                      <>
-                        Odoslať
-                        <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
-                      </>
+                    {step === 0 && (
+                      <div className={s.fields}>
+                        {isPackage && (
+                          <div className={s.pkg}>
+                            <Check className="w-3.5 h-3.5" /> Dopyt k balíku {context.packageName}
+                          </div>
+                        )}
+                        {field("name", "Meno a priezvisko", { placeholder: "Ján Novák", autoComplete: "name", required: true })}
+                        {field("email", "Email", { type: "email", inputMode: "email", placeholder: "jan@firma.sk", autoComplete: "email", required: true })}
+                        {field("phone", "Telefón", { type: "tel", inputMode: "tel", placeholder: "+421 9xx xxx xxx", autoComplete: "tel" })}
+                      </div>
                     )}
-                  </Button>
+
+                    {step === 1 && (
+                      <div className={s.fields}>
+                        {field("company", "Názov firmy / webu", { placeholder: "Novák Stavby s.r.o.", autoComplete: "organization", required: true })}
+                        {field("website", "Súčasný web", { inputMode: "url", placeholder: "www.vasafirma.sk — ak už máte", autoComplete: "url" })}
+                        <div className={s.field}>
+                          <span className={s.label}>
+                            <span>
+                              Zameranie <em>*</em>
+                            </span>
+                          </span>
+                          <div className={s.chips} role="group" aria-label="Zameranie">
+                            {INDUSTRIES.map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={s.chip}
+                                aria-pressed={form.industry === opt}
+                                onClick={() => set("industry", opt)}
+                              >
+                                {form.industry === opt ? <CheckMark /> : <span className={s.dot} />}
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                          {errors.industry && <p className={s.err} role="alert">{errors.industry}</p>}
+                        </div>
+                      </div>
+                    )}
+
+                    {step === 2 && (
+                      <div className={s.fields}>
+                        <div className={s.field}>
+                          <div className={s.chips} role="group" aria-label="Čo potrebujete">
+                            {NEEDS.map((opt) => {
+                              const on = form.needs.includes(opt);
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  className={s.chip}
+                                  aria-pressed={on}
+                                  onClick={() => toggleNeed(opt)}
+                                >
+                                  {on ? <CheckMark /> : <span className={s.dot} />}
+                                  {opt}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {errors.needs && <p className={s.err} role="alert">{errors.needs}</p>}
+                        </div>
+                        <div className={s.field}>
+                          <label className={s.label} htmlFor="cf-message">
+                            <span>Poznámka</span>
+                            <span className={s.opt}>nepovinné</span>
+                          </label>
+                          <textarea
+                            id="cf-message"
+                            name="message"
+                            value={form.message}
+                            onChange={handleChange}
+                            rows={3}
+                            placeholder="Termín, inšpirácia, čo vám na súčasnom webe chýba…"
+                            className={s.input}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {status === "error" && step === 2 && (
+                    <div className={s.formError} role="alert">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      {errorMsg}
+                    </div>
+                  )}
                 </div>
               </div>
+
+              <div className={s.foot}>
+                {step > 0 && (
+                  <button type="button" onClick={goBack} className={s.back} aria-label="Späť">
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                )}
+                <p className={`${s.note} ${step > 0 ? s.noteHide : ""}`}>
+                  Zadarmo · bez záväzku
+                  <br />
+                  odpoveď do 24 h
+                </p>
+                <button type="submit" disabled={status === "sending"} className={s.next}>
+                  {status === "sending" ? (
+                    <>
+                      <Loader2 className={s.spin} />
+                      Odosielam…
+                    </>
+                  ) : step < 2 ? (
+                    <>
+                      Ďalej
+                      <ArrowRight />
+                    </>
+                  ) : (
+                    <>
+                      Odoslať dopyt
+                      <Send />
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );
