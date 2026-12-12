@@ -95,10 +95,13 @@ export default function CaseStudiesPage() {
         <span className={styles.count} aria-hidden="true">
           <span data-cs-current>01</span> / {total}
         </span>
-        <a href={instagramUrl} target="_blank" rel="noopener" className={styles.barLink}>
-          @zjavka.jakub
-          <Arrow />
-        </a>
+        <div className={styles.barEnd}>
+          <a href={instagramUrl} target="_blank" rel="noopener" className={styles.barLink}>
+            @zjavka.jakub
+            <Arrow />
+          </a>
+          <ContactCta className={styles.barCta}>Nezáväzný dopyt</ContactCta>
+        </div>
       </header>
 
       <main id="top">
@@ -124,6 +127,18 @@ export default function CaseStudiesPage() {
               {caseStudies.length} projektov od zadania po ostrý web. Živé weby, case studies a brand manuály na
               jeden klik.
             </p>
+
+            <div className={`${styles.heroCta} ${styles.rise}`} style={{ "--d": "0.4s" } as CSSProperties}>
+              <ContactCta className={`${styles.pill} ${styles.pillPrimary} ${styles.pillHero}`}>
+                <span className={styles.pillLabel}>
+                  <b>Nezáväzný dopyt</b>
+                </span>
+                <span className={styles.arrow}>
+                  <Arrow />
+                </span>
+              </ContactCta>
+              <p className={styles.heroNote}>Zadarmo · odpoveď do 24 hodín</p>
+            </div>
 
             <a
               href={instagramUrl}
@@ -281,7 +296,7 @@ export default function CaseStudiesPage() {
           <div className={styles.outroActions} data-reveal>
             <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>
               <span className={styles.pillLabel}>
-                <b>Chcem náhľad zadarmo</b>
+                <b>Poslať nezáväzný dopyt</b>
               </span>
               <span className={styles.arrow}>
                 <Arrow />
