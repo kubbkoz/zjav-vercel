@@ -1,14 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 
-const SMTP_HOST = "smtp.hostcreators.sk";
-const SMTP_PORT = 465;
-const SMTP_USER = "hello@zjav.sk";
-const SMTP_PASS = process.env.SMTP_PASSWORD;
-// Where new enquiries land. Set CONTACT_TO_EMAIL in the hosting environment to
-// deliver them to a private inbox; the shared mailbox always keeps a copy.
-const ADMIN_EMAIL = process.env.CONTACT_TO_EMAIL || SMTP_USER;
-const ADMIN_CC = ADMIN_EMAIL === SMTP_USER ? undefined : SMTP_USER;
+// Mail goes out through the Resend API (domain zjav.sk verified in Resend).
+// RESEND_API_KEY and CONTACT_TO_EMAIL live in the hosting environment.
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const FROM_ADDRESS = "hello@zjav.sk";
+// Where new enquiries land; falls back to the studio mailbox.
+const ADMIN_EMAIL = process.env.CONTACT_TO_EMAIL || FROM_ADDRESS;
+
+type Mail = { from: string; to: string; subject: string; html: string; replyTo?: string };
+
+async function sendMail(mail: Mail): Promise<void> {
+  if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not set");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: mail.from,
+      to: [mail.to],
+      subject: mail.subject,
+      html: mail.html,
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}
 
 // Simple in-memory rate limiter: max 3 submissions per IP per 10 minutes
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -39,13 +54,6 @@ function isSpam(body: {
   if (body.formLoadedAt && Date.now() - body.formLoadedAt < 3000) return true;
   return false;
 }
-
-const transporter = nodemailer.createTransport({
-  host: SMTP_HOST,
-  port: SMTP_PORT,
-  secure: true,
-  auth: { user: SMTP_USER, pass: SMTP_PASS },
-});
 
 function escapeHtml(value: string): string {
   return value
@@ -97,10 +105,9 @@ export async function POST(req: NextRequest) {
 
   try {
     // 1) Admin notification
-    await transporter.sendMail({
-      from: `"ZJAV_ Web" <${SMTP_USER}>`,
+    await sendMail({
+      from: `ZJAV_ Web <${FROM_ADDRESS}>`,
       to: ADMIN_EMAIL,
-      cc: ADMIN_CC,
       replyTo: email,
       subject: safePackageName
         ? `Dopyt k balíku ${safePackageName} od ${safeName} — zjav.sk`
@@ -127,9 +134,10 @@ export async function POST(req: NextRequest) {
       `,
     });
 
-    // 2) Customer confirmation
-    await transporter.sendMail({
-      from: `"Jakub — ZJAV_" <${SMTP_USER}>`,
+    // 2) Customer confirmation — best effort: the enquiry is already delivered,
+    // so a failed confirmation must not show the visitor an error.
+    await sendMail({
+      from: `Jakub — ZJAV_ <${FROM_ADDRESS}>`,
       to: email,
       subject: `Dostal som váš dopyt, ${safeName.split(" ")[0]}!`,
       html: `
@@ -155,7 +163,7 @@ export async function POST(req: NextRequest) {
           </div>
         </div>
       `,
-    });
+    }).catch((err) => console.error("[contact API] confirmation email failed:", err));
 
     return NextResponse.json({ ok: true });
   } catch (err) {
