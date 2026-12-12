@@ -62,7 +62,7 @@ function Overlays({
     <>
       <ContactModal isOpen={isOpen} onClose={onClose} context={modalContext} />
       <ScrollToTop />
-      <CookieBanner onOpenSettings={onOpenCookieSettings} />
+      <CookieBanner onOpenSettings={onOpenCookieSettings} suppressed={isOpen} />
       <CookieSettings isOpen={cookieSettingsOpen} onClose={onCloseCookieSettings} />
     </>,
     document.body

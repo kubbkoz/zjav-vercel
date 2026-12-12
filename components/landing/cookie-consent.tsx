@@ -88,9 +88,12 @@ function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (
 
 interface CookieConsentProps {
   onOpenSettings?: () => void;
+  // True while the contact form is open: on phones the banner would otherwise
+  // sit on top of the form's submit button.
+  suppressed?: boolean;
 }
 
-export function CookieBanner({ onOpenSettings }: CookieConsentProps) {
+export function CookieBanner({ onOpenSettings, suppressed = false }: CookieConsentProps) {
   const [visible, setVisible] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -131,7 +134,7 @@ export function CookieBanner({ onOpenSettings }: CookieConsentProps) {
   if (!visible) return null;
 
   return (
-    <div ref={wrapRef} className="fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6 pointer-events-none">
+    <div ref={wrapRef} className={`fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6 pointer-events-none ${suppressed ? "hidden" : ""}`}>
       <div className="max-w-2xl mx-auto pointer-events-auto bg-background border border-foreground/15 shadow-2xl p-5 md:p-6 animate-modal-in"
         style={{ boxShadow: "0 0 40px rgba(0,191,255,0.06)" }}
       >
