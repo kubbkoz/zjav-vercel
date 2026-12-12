@@ -76,16 +76,16 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { name, email, phone, message, budget, features, packageName, honeypot, formLoadedAt } = body;
+  const { name, email, phone, company, website, industry, needs, message, packageName, honeypot, formLoadedAt } = body;
 
   if (isSpam({ honeypot, formLoadedAt, name, email, message })) {
     // Return 200 so bots think it worked
     return NextResponse.json({ ok: true });
   }
 
-  if (!name || !email || !message) {
+  if (typeof name !== "string" || typeof email !== "string" || !name.trim() || !email.trim()) {
     return NextResponse.json(
-      { error: "Vyplňte prosím všetky povinné polia." },
+      { error: "Vyplňte prosím meno a email." },
       { status: 400 }
     );
   }
@@ -95,13 +95,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Neplatná emailová adresa." }, { status: 400 });
   }
 
-  const safeName = escapeHtml(name);
-  const safeEmail = escapeHtml(email);
-  const safePhone = phone ? escapeHtml(phone) : "";
-  const safeMessage = escapeHtml(message);
-  const safePackageName = packageName ? escapeHtml(packageName) : "";
-  const safeBudget = budget ? escapeHtml(budget) : "";
-  const safeFeatures = features ? escapeHtml(features) : "";
+  const str = (v: unknown, max = 500) => (typeof v === "string" ? escapeHtml(v.trim().slice(0, max)) : "");
+  const safeName = str(name, 120);
+  const safeEmail = str(email, 200);
+  const safePhone = str(phone, 40);
+  const safeCompany = str(company, 160);
+  const safeWebsite = str(website, 200);
+  const safeIndustry = str(industry, 80);
+  const safeNeeds = Array.isArray(needs)
+    ? needs.filter((n): n is string => typeof n === "string").slice(0, 10).map((n) => str(n, 60)).join(", ")
+    : "";
+  const safeMessage = str(message, 4000);
+  const safePackageName = str(packageName, 120);
+
+  const row = (label: string, value: string, color = "#f0f4ff") =>
+    value
+      ? `<tr><td style="color:#a0abcb; padding:8px 0; width:120px; vertical-align:top;">${label}:</td><td style="color:${color}; white-space:pre-line;">${value}</td></tr>`
+      : "";
 
   try {
     // 1) Admin notification
@@ -119,13 +129,15 @@ export async function POST(req: NextRequest) {
             <span style="color:#a0abcb; font-size:12px; margin-left:8px;">nový dopyt</span>
           </div>
           <table style="width:100%; border-collapse:collapse;">
-            ${safePackageName ? `<tr><td style="color:#a0abcb; padding:8px 0; width:120px;">Balík:</td><td style="color:#00e5a0;">${safePackageName}</td></tr>` : ""}
-            <tr><td style="color:#a0abcb; padding:8px 0; width:120px;">Meno:</td><td style="color:#f0f4ff;">${safeName}</td></tr>
-            <tr><td style="color:#a0abcb; padding:8px 0;">Email:</td><td style="color:#00cfe8;"><a href="mailto:${safeEmail}" style="color:#00cfe8;">${safeEmail}</a></td></tr>
-            ${safePhone ? `<tr><td style="color:#a0abcb; padding:8px 0;">Telefón:</td><td style="color:#f0f4ff;">${safePhone}</td></tr>` : ""}
-            ${safeBudget ? `<tr><td style="color:#a0abcb; padding:8px 0;">Rozpočet:</td><td style="color:#f0f4ff;">${safeBudget}</td></tr>` : ""}
-            ${safeFeatures ? `<tr><td style="color:#a0abcb; padding:8px 0; vertical-align:top;">Funkcie:</td><td style="color:#f0f4ff; white-space:pre-line;">${safeFeatures}</td></tr>` : ""}
-            <tr><td style="color:#a0abcb; padding:8px 0; vertical-align:top;">Správa:</td><td style="color:#f0f4ff; white-space:pre-line;">${safeMessage}</td></tr>
+            ${row("Balík", safePackageName, "#00e5a0")}
+            ${row("Meno", safeName)}
+            <tr><td style="color:#a0abcb; padding:8px 0;">Email:</td><td><a href="mailto:${safeEmail}" style="color:#00cfe8;">${safeEmail}</a></td></tr>
+            ${safePhone ? `<tr><td style="color:#a0abcb; padding:8px 0;">Telefón:</td><td><a href="tel:${safePhone.replace(/\s/g, "")}" style="color:#00cfe8;">${safePhone}</a></td></tr>` : ""}
+            ${row("Firma / web", safeCompany)}
+            ${row("Súčasný web", safeWebsite)}
+            ${row("Zameranie", safeIndustry)}
+            ${row("Potrebuje", safeNeeds, "#00e5a0")}
+            ${row("Poznámka", safeMessage)}
           </table>
           <div style="margin-top:24px; padding-top:16px; border-top:1px solid #1e3a5f; color:#a0abcb; font-size:11px;">
             Odoslané cez zjav.sk · ${new Date().toLocaleString("sk-SK")}
@@ -154,8 +166,13 @@ export async function POST(req: NextRequest) {
             <a href="mailto:hello@zjav.sk" style="color:#00cfe8;">hello@zjav.sk</a>
           </p>
           <div style="margin-top:32px; padding:16px; border:1px solid #1e3a5f; border-radius:4px;">
-            <p style="color:#a0abcb; font-size:12px; margin:0 0 8px;">Vaša správa:</p>
-            <p style="color:#f0f4ff; white-space:pre-line; margin:0;">${safeMessage}</p>
+            <p style="color:#a0abcb; font-size:12px; margin:0 0 8px;">Váš dopyt:</p>
+            <table style="width:100%; border-collapse:collapse;">
+              ${row("Firma / web", safeCompany)}
+              ${row("Zameranie", safeIndustry)}
+              ${row("Potrebujete", safeNeeds)}
+              ${row("Poznámka", safeMessage)}
+            </table>
           </div>
           <p style="color:#a0abcb; margin-top:32px;">Jakub<br/><span style="color:#00cfe8;">zjav.sk</span></p>
           <div style="margin-top:24px; padding-top:16px; border-top:1px solid #1e3a5f; color:#4a5568; font-size:11px;">

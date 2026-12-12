@@ -15,7 +15,8 @@ import { CookieBanner, CookieSettings } from "./cookie-consent";
 
 // "package": opened from a pricing-package/care-plan CTA — the form is
 // personalized to that package instead of asking generic qualifying
-// questions. "generic": every other CTA on the site — asks budget/features
+// questions. "generic": every other CTA on the site — asks company,
+// industry and needs
 // to qualify the lead.
 export type ModalContext =
   | { type: "package"; packageName: string }
