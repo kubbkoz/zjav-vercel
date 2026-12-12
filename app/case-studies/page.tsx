@@ -15,6 +15,17 @@ const archivo = Archivo({
   display: "swap",
 });
 
+/** Logo „ZJAVSTUDIO•“: ZJAV hrubo, STUDIO tenko, spolu, za ním bodka v brand modrej. Rovnaké v lište aj v tele. */
+function Wordmark() {
+  return (
+    <span className={styles.wordmark} role="img" aria-label="zjav studio">
+      <b>zjav</b>
+      <span>studio</span>
+      <i className={styles.wordmarkDot} aria-hidden="true" />
+    </span>
+  );
+}
+
 const siteUrl = "https://zjav.sk";
 const pageUrl = `${siteUrl}/case-studies`;
 const instagramUrl = "https://www.instagram.com/zjavka.jakub/";
@@ -89,8 +100,7 @@ export default function CaseStudiesPage() {
 
       <header className={styles.bar}>
         <a href="#top" className={styles.brand}>
-          <span className={styles.brandMark} aria-hidden="true" />
-          zjav studio
+          <Wordmark />
         </a>
         <span className={styles.count} aria-hidden="true">
           <span data-cs-current>01</span> / {total}
@@ -153,7 +163,7 @@ export default function CaseStudiesPage() {
               </span>
               <span className={styles.profileText}>
                 <span className={styles.handle}>@zjavka.jakub</span>
-                <span className={styles.byline}>Case studies by zjav studio</span>
+                <span className={styles.byline}>Case studies by <Wordmark /></span>
               </span>
               <span className={styles.arrow}>
                 <Arrow />
@@ -312,7 +322,7 @@ export default function CaseStudiesPage() {
         </section>
 
         <footer className={styles.foot}>
-          <span>© 2026 zjav studio</span>
+          <span>© 2026 <Wordmark /></span>
           <a href={instagramUrl} target="_blank" rel="noopener">
             Instagram · @zjavka.jakub
           </a>

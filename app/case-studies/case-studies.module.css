@@ -62,11 +62,30 @@
   color: var(--fg);
   text-decoration: none;
 }
-.brandMark {
-  width: 11px;
-  height: 11px;
+/* Logo: ZJAV bold + STUDIO thin, together, brand-blue dot after STUDIO. Size follows the parent font-size. */
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--ff);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.wordmark b {
+  font-weight: 800;
+}
+.wordmark span {
+  font-weight: 300;
+}
+.wordmarkDot {
+  width: 0.34em;
+  height: 0.34em;
+  margin-left: 0.12em;
   border-radius: 50%;
   background: var(--accent);
+  flex: none;
 }
 .count {
   font-family: var(--ff-mono);
