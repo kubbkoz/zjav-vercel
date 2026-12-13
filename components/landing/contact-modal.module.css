@@ -57,7 +57,8 @@
   gap: 10px;
 }
 .logo {
-  font-family: var(--font-display);
+  font-family: var(--font-oxanium), "Oxanium", system-ui, sans-serif;
+  font-weight: 700;
   font-size: 18px;
   text-transform: uppercase;
   letter-spacing: -0.01em;
@@ -66,7 +67,7 @@
   color: var(--zjav);
 }
 .tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   color: var(--muted-foreground);
   border: 1px solid rgba(0, 207, 255, 0.22);
@@ -94,9 +95,10 @@
   padding: 18px 20px 0;
 }
 .progressMeta {
+  font-weight: 500;
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -158,7 +160,8 @@
   animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 .kicker {
-  font-family: var(--font-mono);
+  font-weight: 500;
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -166,7 +169,8 @@
   margin-bottom: 8px;
 }
 .title {
-  font-family: var(--font-display);
+  font-family: var(--font-oxanium), "Oxanium", system-ui, sans-serif;
+  font-weight: 700;
   font-size: clamp(24px, 6.4vw, 30px);
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -180,10 +184,11 @@
   margin-bottom: 22px;
 }
 .pkg {
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px;
   color: var(--zjav);
   border: 1px solid rgba(0, 207, 255, 0.22);
@@ -213,10 +218,11 @@
   position: relative;
 }
 .label {
+  font-weight: 500;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -291,6 +297,7 @@ textarea.input {
   gap: 8px;
 }
 .chip {
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -349,7 +356,7 @@ textarea.input {
 .note {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
   line-height: 1.4;
   color: rgba(160, 171, 203, 0.6);
@@ -506,7 +513,8 @@ textarea.input {
   height: 5px;
 }
 .sTitle {
-  font-family: var(--font-display);
+  font-family: var(--font-oxanium), "Oxanium", system-ui, sans-serif;
+  font-weight: 700;
   font-size: clamp(28px, 7vw, 34px);
   line-height: 1;
   text-transform: uppercase;
@@ -557,12 +565,13 @@ textarea.input {
   opacity: 0.4;
 }
 .num {
+  font-weight: 500;
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  font-family: var(--font-mono);
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px;
   color: var(--zjav);
   border: 1px solid rgba(0, 207, 255, 0.35);
