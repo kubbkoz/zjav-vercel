@@ -27,7 +27,7 @@ const oxanium = localFont({
   weight: '600 700',
   variable: '--font-oxanium',
   display: 'swap',
-  preload: true,
+  preload: false, // headings only; not on the ad landing page's first paint
 });
 
 const jetbrainsMono = localFont({
