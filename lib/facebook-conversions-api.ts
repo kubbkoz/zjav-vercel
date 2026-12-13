@@ -6,7 +6,7 @@ import {
   CustomData,
 } from "facebook-nodejs-business-sdk";
 
-const PIXEL_ID = process.env.FB_PIXEL_ID;
+const PIXEL_ID = process.env.FB_PIXEL_ID || process.env.NEXT_PUBLIC_FB_PIXEL_ID;
 const ACCESS_TOKEN = process.env.FB_CONVERSIONS_API_TOKEN;
 const TEST_EVENT_CODE = process.env.FB_TEST_EVENT_CODE;
 
