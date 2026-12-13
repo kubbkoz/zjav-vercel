@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { ContactModal } from "./contact-modal";
+import dynamic from "next/dynamic";
 import { ScrollToTop } from "./scroll-to-top";
 import { CookieBanner, CookieSettings } from "./cookie-consent";
 
@@ -38,6 +38,13 @@ export function useModal() {
   return useContext(ModalContext);
 }
 
+// The enquiry form is code-split out of the initial bundle: it is fetched
+// when the browser goes idle (so opening it stays instant) and is only
+// mounted once a visitor opens it for the first time.
+const ContactModal = dynamic(() => import("./contact-modal").then((m) => m.ContactModal), {
+  ssr: false,
+});
+
 // Renders all floating overlays into document.body via a portal so they never
 // participate in the SSR tree and cannot shift Radix's fiber ID counter.
 function Overlays({
@@ -56,12 +63,22 @@ function Overlays({
   onOpenCookieSettings: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [modalUsed, setModalUsed] = useState(false);
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (isOpen) setModalUsed(true);
+  }, [isOpen]);
+  useEffect(() => {
+    const prefetch = () => void import("./contact-modal");
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(prefetch, { timeout: 4000 });
+    else window.setTimeout(prefetch, 2500);
+  }, []);
   if (!mounted) return null;
 
   return createPortal(
     <>
-      <ContactModal isOpen={isOpen} onClose={onClose} context={modalContext} />
+      {(isOpen || modalUsed) && <ContactModal isOpen={isOpen} onClose={onClose} context={modalContext} />}
       <ScrollToTop />
       <CookieBanner onOpenSettings={onOpenCookieSettings} suppressed={isOpen} />
       <CookieSettings isOpen={cookieSettingsOpen} onClose={onCloseCookieSettings} />

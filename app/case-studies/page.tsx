@@ -180,7 +180,17 @@ export default function CaseStudiesPage() {
             <div key={r} className={styles.wallRow}>
               {row.map((cs, i) => (
                 <span key={`${cs.slug}-${i}`} className={styles.tile}>
-                  <Image src={cs.cover} alt="" fill sizes="340px" />
+                  <Image
+                    src={cs.cover}
+                    alt=""
+                    fill
+                    quality={50}
+                    sizes="(min-width: 1478px) 340px, (min-width: 826px) 23vw, 190px"
+                    // The first tiles of each row are in the first mobile
+                    // viewport (and are the LCP element): load them eagerly.
+                    loading={i < 4 ? "eager" : "lazy"}
+                    fetchPriority={r === 0 && i < 2 ? "high" : "auto"}
+                  />
                 </span>
               ))}
             </div>
