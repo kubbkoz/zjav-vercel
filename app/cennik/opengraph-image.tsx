@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ogFonts } from "@/lib/og-fonts";
 
 export const alt = "ZJAV_ — Cenník";
 export const size = { width: 1200, height: 630 };
@@ -16,6 +17,7 @@ export default async function Image() {
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: "#06080D",
+          fontFamily: "Inter",
           backgroundImage:
             "radial-gradient(circle at 75% 30%, rgba(0,207,255,0.25), transparent 60%)",
         }}
@@ -24,6 +26,7 @@ export default async function Image() {
           style={{
             display: "flex",
             fontSize: 160,
+            fontFamily: "Oxanium",
             fontWeight: 700,
             letterSpacing: -4,
             color: "#F5F7FA",
@@ -43,6 +46,6 @@ export default async function Image() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: await ogFonts() }
   );
 }

@@ -7,6 +7,15 @@ const nextConfig = {
   // Cache Components — statically prerender the landing page shell
   cacheComponents: true,
 
+  // OG image routes read their TTFs from disk; make sure the files ship
+  // with those functions.
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./lib/og-fonts/**"],
+    "/cennik/opengraph-image": ["./lib/og-fonts/**"],
+    "/firemne-weby/opengraph-image": ["./lib/og-fonts/**"],
+    "/e-shop-shopware/opengraph-image": ["./lib/og-fonts/**"],
+  },
+
   // Compress responses
   compress: true,
 
