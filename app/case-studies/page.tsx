@@ -1,16 +1,16 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import { caseStudies } from "@/lib/case-studies";
 import { CaseStudiesMotion, ContactCta, ScrollNudge } from "./case-studies-motion";
 import styles from "./case-studies.module.css";
 
 // Standalone page: no zjav.sk navigation, footer or design tokens.
 
-const archivo = Archivo({
-  subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "600", "800"],
+const archivo = localFont({
+  src: "../fonts/archivo-var.woff2",
+  weight: "300 800",
   variable: "--font-archivo",
   display: "swap",
 });
