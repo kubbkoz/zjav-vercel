@@ -94,6 +94,14 @@ function trackLeadEvent(email: string, phone: string, contentName: string) {
   }).catch(() => {});
 }
 
+// Custom Pixel event so Meta can build a "opened the form but did not send
+// it" audience (FormOpen minus Lead) for retargeting.
+function trackFormOpen(contentName: string) {
+  if (typeof window === "undefined" || !hasMarketingConsent()) return;
+  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+  fbq?.("trackCustom", "FormOpen", { content_name: contentName });
+}
+
 function validateStep(step: Step, form: Form): Errors {
   const e: Errors = {};
   if (step === 0) {
@@ -159,6 +167,7 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
       });
       formLoadedAtRef.current = Date.now();
       setFormUrlParam("open");
+      trackFormOpen(context.type === "package" ? context.packageName : "Kontaktný formulár");
 
       return () => {
         setFormUrlParam(null);

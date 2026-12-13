@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useModal } from "@/components/landing/modal-provider";
+import styles from "./case-studies.module.css";
 
 // Progressive enhancement for /case-studies. The page is fully readable
 // without this: it only adds scroll reveals, the drifting cover wall, the
@@ -87,5 +88,84 @@ export function ContactCta({ className, children }: { className?: string; childr
     <button type="button" className={className} onClick={() => openModal()}>
       {children}
     </button>
+  );
+}
+
+const NUDGE_KEY = "zjav_cs_nudge_closed";
+
+// Slide-up bar for ad visitors who scroll the work but never tap the header
+// CTA. Appears after ~1.2 screens of scrolling, steps aside while the outro
+// (which has its own big CTA) is on screen, and stays closed for the rest of
+// the session once dismissed.
+export function ScrollNudge() {
+  const { openModal } = useModal();
+  const [shown, setShown] = useState(false);
+  const [closed, setClosed] = useState(true);
+
+  useEffect(() => {
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem(NUDGE_KEY) === "1";
+    } catch {}
+    if (dismissed) return;
+    setClosed(false);
+
+    const outro = document.querySelector<HTMLElement>("[data-cs-outro]");
+    let outroVisible = false;
+    const io = outro
+      ? new IntersectionObserver(([e]) => {
+          outroVisible = e.isIntersecting;
+          check();
+        })
+      : undefined;
+    if (outro && io) io.observe(outro);
+
+    let frame = 0;
+    function check() {
+      frame = 0;
+      const past = window.scrollY > Math.max(700, window.innerHeight * 1.2);
+      setShown(past && !outroVisible);
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    check();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      io?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  if (closed) return null;
+
+  const dismiss = () => {
+    setClosed(true);
+    try {
+      sessionStorage.setItem(NUDGE_KEY, "1");
+    } catch {}
+  };
+
+  return (
+    <div className={`${styles.nudge} ${shown ? styles.nudgeOn : ""}`} aria-hidden={!shown}>
+      <button type="button" className={styles.nudgeMain} onClick={() => openModal()} tabIndex={shown ? 0 : -1}>
+        <span className={styles.nudgeDot} aria-hidden="true" />
+        <span className={styles.nudgeText}>
+          <b>Chcete taký web?</b>
+          <span>Nezáväzný dopyt · zadarmo · do 24 h</span>
+        </span>
+        <span className={styles.nudgeGo} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+      <button type="button" className={styles.nudgeClose} onClick={dismiss} aria-label="Zavrieť" tabIndex={shown ? 0 : -1}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
   );
 }
