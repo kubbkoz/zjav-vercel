@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Archivo } from "next/font/google";
 import { caseStudies } from "@/lib/case-studies";
-import { CaseStudiesMotion, ContactCta } from "./case-studies-motion";
+import { CaseStudiesMotion, ContactCta, ScrollNudge } from "./case-studies-motion";
 import styles from "./case-studies.module.css";
 
 // Standalone page: no zjav.sk navigation, footer or design tokens.
@@ -97,6 +97,7 @@ export default function CaseStudiesPage() {
       <style>{`html,body{background:#000}`}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <CaseStudiesMotion />
+      <ScrollNudge />
 
       <header className={styles.bar}>
         <a href="#top" className={styles.brand}>
@@ -294,7 +295,7 @@ export default function CaseStudiesPage() {
           </p>
         </section>
 
-        <section className={styles.outro}>
+        <section className={styles.outro} data-cs-outro>
           <p className={styles.label} data-reveal>
             / {pad(caseStudies.length + 1)}
           </p>

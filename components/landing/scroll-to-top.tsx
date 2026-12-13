@@ -42,7 +42,9 @@ export function ScrollToTop() {
       </button>
       )}
 
-      {/* Scroll to top */}
+      {/* Scroll to top — not on /case-studies, where the slide-up enquiry
+          bar owns the bottom edge (the header logo already links to #top). */}
+      {!hideCta && (
       <button
         onClick={scrollUp}
         aria-label="Scroll to top"
@@ -52,6 +54,7 @@ export function ScrollToTop() {
       >
         <ArrowUp className="w-4 h-4" />
       </button>
+      )}
     </>
   );
 }

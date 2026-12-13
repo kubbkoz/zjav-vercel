@@ -80,6 +80,18 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
   }, []);
   const closeModal = useCallback(() => setIsOpen(false), []);
+
+  // Deep link for retargeting ads: ?dopyt=1 opens the enquiry form shortly
+  // after the page has painted, so the visitor still sees where they landed.
+  // The param is stripped right away so a reload or share doesn't reopen it.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("dopyt") !== "1") return;
+    url.searchParams.delete("dopyt");
+    window.history.replaceState(window.history.state, "", url.toString());
+    const t = window.setTimeout(() => openModal(), 700);
+    return () => window.clearTimeout(t);
+  }, [openModal]);
   const openCookieSettings = useCallback(() => setCookieSettingsOpen(true), []);
   const closeCookieSettings = useCallback(() => setCookieSettingsOpen(false), []);
 
