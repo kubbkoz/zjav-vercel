@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useModal } from "@/components/landing/modal-provider";
 import styles from "./case-studies.module.css";
+import { trackFunnelOnce } from "@/lib/web-analytics";
 
 // Progressive enhancement for /case-studies. The page is fully readable
 // without this: it only adds scroll reveals, the drifting cover wall, the
@@ -97,6 +98,31 @@ const NUDGE_KEY = "zjav_cs_nudge_closed";
 // CTA. Appears after ~1.2 screens of scrolling, steps aside while the outro
 // (which has its own big CTA) is on screen, and stays closed for the rest of
 // the session once dismissed.
+// "Obsah videný": the visitor scrolled through at least half of the page
+// (past the cover wall into the case studies themselves). Once per session.
+export function ContentSeenTracker() {
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight * 0.5) {
+        trackFunnelOnce("Obsah videný");
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return null;
+}
+
 export function ScrollNudge() {
   const { openModal } = useModal();
   const [shown, setShown] = useState(false);

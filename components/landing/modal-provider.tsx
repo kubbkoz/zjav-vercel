@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { ScrollToTop } from "./scroll-to-top";
 import { CookieBanner, CookieSettings } from "./cookie-consent";
+import { captureAttribution } from "@/lib/web-analytics";
 
 // "package": opened from a pricing-package/care-plan CTA — the form is
 // personalized to that package instead of asking generic qualifying
@@ -64,7 +65,10 @@ function Overlays({
 }) {
   const [mounted, setMounted] = useState(false);
   const [modalUsed, setModalUsed] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    captureAttribution();
+  }, []);
   useEffect(() => {
     if (isOpen) setModalUsed(true);
   }, [isOpen]);

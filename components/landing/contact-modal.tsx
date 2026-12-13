@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { X, ArrowRight, ArrowLeft, Check, AlertCircle, Loader2, Send } from "lucide-react";
 import { hasMarketingConsent } from "./cookie-consent";
+import { trackFunnel } from "@/lib/web-analytics";
 import type { ModalContext } from "./modal-provider";
 import s from "./contact-modal.module.css";
 
@@ -168,6 +169,7 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
       formLoadedAtRef.current = Date.now();
       setFormUrlParam("open");
       trackFormOpen(context.type === "package" ? context.packageName : "Kontaktný formulár");
+      trackFunnel("Formulár otvorený");
 
       return () => {
         setFormUrlParam(null);
@@ -248,6 +250,7 @@ export function ContactModal({ isOpen, onClose, context }: ContactModalProps) {
       setStatus("success");
       setFormUrlParam("submitted");
       trackLeadEvent(form.email.trim(), form.phone, packageName ?? "Kontaktný formulár");
+      trackFunnel("Dopyt odoslaný");
     } catch {
       setErrorMsg("Odoslanie zlyhalo. Skúste znova alebo napíšte priamo na hello@zjav.sk");
       setStatus("error");
