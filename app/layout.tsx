@@ -1,6 +1,6 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { Inter, Oxanium, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { ModalProvider } from '@/components/landing/modal-provider'
@@ -12,25 +12,27 @@ import './globals.css'
 // maintenance-gate.tsx (e.g. /case-studies) stay publicly reachable.
 const MAINTENANCE_MODE = true
 
-const inter = Inter({ 
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Fonts are self-hosted (app/fonts, subset to latin + latin-ext) so
+// production builds never depend on fetching Google Fonts at build time.
+const inter = localFont({
+  src: './fonts/inter-var.woff2',
+  weight: '400 600',
   variable: '--font-inter',
   display: 'swap',
   preload: true,
 });
 
-const oxanium = Oxanium({ 
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const oxanium = localFont({
+  src: './fonts/oxanium-var.woff2',
+  weight: '600 700',
   variable: '--font-oxanium',
   display: 'swap',
   preload: true,
 });
 
-const jetbrainsMono = JetBrains_Mono({ 
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-var.woff2',
+  weight: '400 500',
   variable: '--font-jetbrains',
   display: 'swap',
   preload: false, // not critical path
