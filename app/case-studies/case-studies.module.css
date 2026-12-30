@@ -821,8 +821,13 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  line-height: 1.7;
   color: var(--fg-50);
   text-align: center;
+}
+.heroNote b {
+  font-weight: 500;
+  color: #fff;
 }
 @media (max-width: 720px) {
   .heroCta {

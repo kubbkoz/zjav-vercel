@@ -10,6 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { monthlyPricing } from "@/lib/pricing";
 import { useModal } from "./modal-provider";
 
 const AnimatedSphere = dynamic(
@@ -235,6 +236,10 @@ const faqs = [
     question: "Musím si platiť starostlivosť?",
     answer:
       "Nie. Prvé 3 mesiace máte starostlivosť v cene webu. Potom pokračuje za mesačný poplatok, kým ju nezrušíte — zrušiť ju viete kedykoľvek k poslednému dňu prebiehajúceho mesiaca, bez výpovednej lehoty. Aj po zrušení web ostáva váš: dostanete repozitár aj dáta a môžete ho presunúť kamkoľvek.",
+  },
+  {
+    question: "Môžem web platiť mesačne?",
+    answer: `Áno, od ${monthlyPricing.web} € mesačne namiesto jednorazovej ceny. Presnú sumu a podmienky poznáte vopred — po prototype zadarmo a pred začatím prác.`,
   },
   {
     question: "Musím platiť zálohu vopred?",
