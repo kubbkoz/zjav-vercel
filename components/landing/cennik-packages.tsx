@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "./modal-provider";
-import { packagePricing, eshopPricing, carePricing } from "@/lib/pricing";
+import { packagePricing, eshopPricing, carePricing, monthlyPricing } from "@/lib/pricing";
 
 /* ------------------------------------------------------------------ */
 /*  DÁTA — BALÍKY                                                      */
@@ -365,6 +365,44 @@ export function CennikPackages() {
               </Button>
             </div>
           ))}
+        </div>
+
+        {/* --- Mesačná platba --- */}
+        <div
+          className={`mt-px bg-secondary border border-foreground/10 p-8 lg:px-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-700 delay-300 ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          }`}
+        >
+          <div className="max-w-xl">
+            <h3 className="font-display text-2xl uppercase tracking-tight">
+              Web na mesačnú platbu
+            </h3>
+            <p className="text-muted-foreground mt-1">
+              Namiesto jednorazovej ceny platíte mesačne. Presnú sumu a podmienky
+              poznáte po prototype, pred začatím prác.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-6 lg:gap-10">
+            <div className="flex items-baseline gap-2 whitespace-nowrap">
+              <span className="text-sm font-mono uppercase tracking-wide text-muted-foreground">
+                od
+              </span>
+              <span className="font-display text-5xl leading-none">
+                {monthlyPricing.web}
+              </span>
+              <span className="font-display text-2xl text-muted-foreground">
+                €/mesiac
+              </span>
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => openModal({ type: "package", packageName: "Mesačná platba" })}
+              className="w-full sm:w-auto h-12 px-6 rounded-lg bg-transparent border-foreground/20 hover:border-zjav hover:bg-transparent hover:text-zjav font-medium group"
+            >
+              Chcem prototyp zadarmo
+              <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+            </Button>
+          </div>
         </div>
 
         {/* --- E-shop --- */}

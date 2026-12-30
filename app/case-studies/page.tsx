@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import localFont from "next/font/local";
 import { caseStudies } from "@/lib/case-studies";
+import { monthlyPricing } from "@/lib/pricing";
 import { CaseStudiesMotion, ContactCta, ScrollNudge, ContentSeenTracker } from "./case-studies-motion";
 import styles from "./case-studies.module.css";
 
@@ -149,7 +150,11 @@ export default function CaseStudiesPage() {
                   <Arrow />
                 </span>
               </ContactCta>
-              <p className={styles.heroNote}>Zadarmo · odpoveď do 24 hodín</p>
+              <p className={styles.heroNote}>
+                Náhľad zadarmo do 24 hodín
+                <br />
+                <b>Web od {monthlyPricing.web}&nbsp;€ mesačne</b>
+              </p>
             </div>
 
             <a
@@ -315,7 +320,8 @@ export default function CaseStudiesPage() {
             <strong>byť vaša.</strong>
           </h2>
           <p className={styles.outroText} data-reveal>
-            Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu.
+            Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu. Zadarmo.
+            Web na mieru máte od {monthlyPricing.web}&nbsp;€ mesačne.
           </p>
           <div className={styles.outroActions} data-reveal>
             <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>
