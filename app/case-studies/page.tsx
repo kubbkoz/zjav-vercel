@@ -346,7 +346,7 @@ export default function CaseStudiesPage() {
 
         <footer className={styles.foot}>
           <span className={styles.footBrand}>
-            © 2026 <Wordmark small />
+            © 2027 <Wordmark small />
           </span>
           <a href={instagramUrl} target="_blank" rel="noopener">
             Instagram · @zjavka.jakub
