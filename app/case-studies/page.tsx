@@ -153,7 +153,7 @@ export default function CaseStudiesPage() {
               <p className={styles.heroNote}>
                 Náhľad zadarmo do 24 hodín
                 <br />
-                <b>Web od {monthlyPricing.web}&nbsp;€ mesačne</b>
+                <b>One page web od {monthlyPricing.web}&nbsp;€ mesačne</b>
                 <br />
                 Viazanosť {monthlyPricing.commitmentMonths} mesiacov, potom je váš
               </p>
@@ -323,8 +323,9 @@ export default function CaseStudiesPage() {
           </h2>
           <p className={styles.outroText} data-reveal>
             Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu. Zadarmo.
-            Web na mieru máte od {monthlyPricing.web}&nbsp;€ mesačne pri viazanosti{" "}
-            {monthlyPricing.commitmentMonths}&nbsp;mesiacov. Potom patrí vám.
+            One page web máte od {monthlyPricing.web}&nbsp;€ mesačne aj s hostingom a starostlivosťou. Čím
+            zložitejší web, tým vyššia cena. Viazanosť je{" "}
+            {monthlyPricing.commitmentMonths}&nbsp;mesiacov, potom web patrí vám.
           </p>
           <div className={styles.outroActions} data-reveal>
             <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>

@@ -378,9 +378,9 @@ export function CennikPackages() {
               Web na mesačnú platbu
             </h3>
             <p className="text-muted-foreground mt-1">
-              Namiesto jednorazovej ceny platíte mesačne, s viazanosťou{" "}
-              {monthlyPricing.commitmentMonths} mesiacov. Potom web patrí vám. Presnú sumu
-              poznáte po prototype, pred začatím prác.
+              Základný one page web od {monthlyPricing.web} € mesačne, starostlivosť
+              je v cene. Čím zložitejší web, tým vyššia cena. Viazanosť je {monthlyPricing.commitmentMonths} mesiacov, potom web
+              patrí vám. Presnú sumu poznáte po prototype, pred začatím prác.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 lg:gap-10">
@@ -556,7 +556,8 @@ export function CennikCare() {
             Zomrú preto, že sa o ne po odovzdaní nikto nestará — vyprší
             certifikát, spadne hosting, zastará platobná brána.{" "}
             <span className="text-foreground">
-              Prvé 3 mesiace máte starostlivosť v cene webu.
+              Prvé 3 mesiace máte starostlivosť v cene webu. Pri mesačnej platbe je v cene
+              počas celej viazanosti.
             </span>{" "}
             Potom pokračuje, kým ju nezrušíte.
           </p>

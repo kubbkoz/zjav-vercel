@@ -235,11 +235,11 @@ const faqs = [
   {
     question: "Musím si platiť starostlivosť?",
     answer:
-      "Nie. Prvé 3 mesiace máte starostlivosť v cene webu. Potom pokračuje za mesačný poplatok, kým ju nezrušíte — zrušiť ju viete kedykoľvek k poslednému dňu prebiehajúceho mesiaca, bez výpovednej lehoty. Aj po zrušení web ostáva váš: dostanete repozitár aj dáta a môžete ho presunúť kamkoľvek.",
+      "Nie. Pri mesačnej platbe je starostlivosť v cene počas celej viazanosti. Pri jednorazovej cene ju máte prvé 3 mesiace v cene webu. Potom pokračuje za mesačný poplatok, kým ju nezrušíte — zrušiť ju viete kedykoľvek k poslednému dňu prebiehajúceho mesiaca, bez výpovednej lehoty. Aj po zrušení web ostáva váš: dostanete repozitár aj dáta a môžete ho presunúť kamkoľvek.",
   },
   {
     question: "Môžem web platiť mesačne?",
-    answer: `Áno, od ${monthlyPricing.web} € mesačne namiesto jednorazovej ceny, s viazanosťou ${monthlyPricing.commitmentMonths} mesiacov. Potom web patrí vám. Presnú sumu poznáte vopred — po prototype zadarmo a pred začatím prác. Prototyp vás k ničomu nezaväzuje.`,
+    answer: `Áno. Základný one page web stojí od ${monthlyPricing.web} € mesačne namiesto jednorazovej ceny, starostlivosť o web je v cene. Čím zložitejší web, tým vyššia mesačná cena. Viazanosť je ${monthlyPricing.commitmentMonths} mesiacov, potom web patrí vám. Presnú sumu poznáte vopred — po prototype zadarmo a pred začatím prác. Prototyp vás k ničomu nezaväzuje.`,
   },
   {
     question: "Musím platiť zálohu vopred?",
