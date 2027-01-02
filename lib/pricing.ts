@@ -18,6 +18,7 @@ export const eshopPricing = {
 // Web paid monthly instead of one-off ("od" price, also used in the Meta ads).
 export const monthlyPricing = {
   web: 25,
+  commitmentMonths: 24,
 } as const;
 
 export const carePricing = {

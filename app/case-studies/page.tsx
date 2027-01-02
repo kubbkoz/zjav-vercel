@@ -154,6 +154,8 @@ export default function CaseStudiesPage() {
                 Náhľad zadarmo do 24 hodín
                 <br />
                 <b>Web od {monthlyPricing.web}&nbsp;€ mesačne</b>
+                <br />
+                Viazanosť {monthlyPricing.commitmentMonths} mesiacov
               </p>
             </div>
 
@@ -321,7 +323,8 @@ export default function CaseStudiesPage() {
           </h2>
           <p className={styles.outroText} data-reveal>
             Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu. Zadarmo.
-            Web na mieru máte od {monthlyPricing.web}&nbsp;€ mesačne.
+            Web na mieru máte od {monthlyPricing.web}&nbsp;€ mesačne pri viazanosti{" "}
+            {monthlyPricing.commitmentMonths}&nbsp;mesiacov.
           </p>
           <div className={styles.outroActions} data-reveal>
             <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>
