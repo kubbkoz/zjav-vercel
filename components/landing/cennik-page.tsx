@@ -239,7 +239,7 @@ const faqs = [
   },
   {
     question: "Môžem web platiť mesačne?",
-    answer: `Áno, od ${monthlyPricing.web} € mesačne namiesto jednorazovej ceny, s viazanosťou ${monthlyPricing.commitmentMonths} mesiacov. Presnú sumu poznáte vopred — po prototype zadarmo a pred začatím prác. Prototyp vás k ničomu nezaväzuje.`,
+    answer: `Áno, od ${monthlyPricing.web} € mesačne namiesto jednorazovej ceny, s viazanosťou ${monthlyPricing.commitmentMonths} mesiacov. Potom web patrí vám. Presnú sumu poznáte vopred — po prototype zadarmo a pred začatím prác. Prototyp vás k ničomu nezaväzuje.`,
   },
   {
     question: "Musím platiť zálohu vopred?",
