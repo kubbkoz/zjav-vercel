@@ -15,7 +15,8 @@ export const eshopPricing = {
   price: 2490,
 } as const;
 
-// Web paid monthly instead of one-off ("od" price, also used in the Meta ads).
+// Basic one page web paid monthly instead of one-off (also used in the Meta
+// ads). Bigger or more complex sites cost more.
 export const monthlyPricing = {
   web: 25,
   commitmentMonths: 24,

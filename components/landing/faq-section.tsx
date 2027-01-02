@@ -37,7 +37,7 @@ const faqs = [
   {
     question: "Čo je mesačná starostlivosť a musím si ju platiť?",
     answer:
-      "Starostlivosť_ je nepovinná mesačná služba po spustení webu — hosting, monitoring 24/7, SSL, zálohy a bezpečnostné aktualizácie od 39 €/mesiac (89 €/mesiac pre e-shopy). Prvé 3 mesiace máte v cene webu, potom pokračuje, kým ju nezrušíte — kedykoľvek, bez výpovednej lehoty.",
+      "Starostlivosť_ je nepovinná mesačná služba po spustení webu — hosting, monitoring 24/7, SSL, zálohy a bezpečnostné aktualizácie od 39 €/mesiac (89 €/mesiac pre e-shopy). Prvé 3 mesiace máte v cene webu, potom pokračuje, kým ju nezrušíte — kedykoľvek, bez výpovednej lehoty. Ak web platíte mesačne, starostlivosť je v cene počas celej viazanosti.",
   },
   {
     question: "Aké technológie používate?",
