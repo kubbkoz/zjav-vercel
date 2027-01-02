@@ -18,6 +18,8 @@ const archivo = localFont({
 
 const siteUrl = "https://zjav.sk";
 const pageUrl = `${siteUrl}/case-studies`;
+const mapUrl =
+  "https://www.google.com/maps/search/?api=1&query=Such%C3%A1+Hora+143%2C+027+13+Such%C3%A1+Hora";
 const instagramUrl = "https://www.instagram.com/zjavka.jakub/";
 const title = "Case studies a projekty by zjav studio";
 const description =
@@ -349,6 +351,9 @@ export default function CaseStudiesPage() {
           <span className={styles.footBrand}>
             © 2027 <Wordmark small />
           </span>
+          <a href={mapUrl} target="_blank" rel="noopener">
+            Suchá Hora 143 · Mapa
+          </a>
           <a href={instagramUrl} target="_blank" rel="noopener">
             Instagram · @zjavka.jakub
           </a>
