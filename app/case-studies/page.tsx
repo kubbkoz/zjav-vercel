@@ -155,7 +155,7 @@ export default function CaseStudiesPage() {
                 <br />
                 <b>Web od {monthlyPricing.web}&nbsp;€ mesačne</b>
                 <br />
-                Viazanosť {monthlyPricing.commitmentMonths} mesiacov
+                Viazanosť {monthlyPricing.commitmentMonths} mesiacov, potom je váš
               </p>
             </div>
 
@@ -324,7 +324,7 @@ export default function CaseStudiesPage() {
           <p className={styles.outroText} data-reveal>
             Napíšte, čo predávate. Do 24 hodín pošlem nezáväzný náhľad webu. Zadarmo.
             Web na mieru máte od {monthlyPricing.web}&nbsp;€ mesačne pri viazanosti{" "}
-            {monthlyPricing.commitmentMonths}&nbsp;mesiacov.
+            {monthlyPricing.commitmentMonths}&nbsp;mesiacov. Potom patrí vám.
           </p>
           <div className={styles.outroActions} data-reveal>
             <ContactCta className={`${styles.pill} ${styles.pillPrimary}`}>
@@ -346,7 +346,7 @@ export default function CaseStudiesPage() {
 
         <footer className={styles.foot}>
           <span className={styles.footBrand}>
-            © 2026 <Wordmark small />
+            © 2027 <Wordmark small />
           </span>
           <a href={instagramUrl} target="_blank" rel="noopener">
             Instagram · @zjavka.jakub

@@ -379,8 +379,8 @@ export function CennikPackages() {
             </h3>
             <p className="text-muted-foreground mt-1">
               Namiesto jednorazovej ceny platíte mesačne, s viazanosťou{" "}
-              {monthlyPricing.commitmentMonths} mesiacov. Presnú sumu poznáte po prototype,
-              pred začatím prác.
+              {monthlyPricing.commitmentMonths} mesiacov. Potom web patrí vám. Presnú sumu
+              poznáte po prototype, pred začatím prác.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 lg:gap-10">
